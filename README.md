@@ -1,8 +1,24 @@
 # Staybnb
 
-An Airbnb-style booking app: search homes, book them, manage trips and wishlists, and host your own places.
+An Airbnb-style booking app: search homes, book them, message hosts, manage trips and wishlists, and host your own places.
+
+**Live site:** <https://staybnb-self-chi.vercel.app> · **API docs:** <https://staybnb.up.railway.app/docs>
 
 It's a student project inspired by Airbnb and isn't affiliated with Airbnb, Inc. The name, logo, icons and code are original. No payment is ever taken.
+
+## Try it in two minutes
+
+Click **Log in** and pick a demo account at the bottom of the window. No password is needed. You can also use Google.
+
+| Demo account | What to try |
+|---|---|
+| **Demo guest** (Aarav) | Trips in every state, a stay to review, wishlists, messages |
+| **Demo host** (Priya) | Booking requests to answer, calendar, earnings, guest reviews, messages |
+
+- **Book a stay:** choose a home, then pay with the test card `4242 4242 4242 4242`, any future expiry, any CVV and any postcode.
+- **See messages arrive:** log in as the guest in one window and as the host in a private window. Open the same conversation under **Messages** in both.
+
+The demo accounts are shared, so other visitors may have changed their data.
 
 ## Run it
 
@@ -22,12 +38,7 @@ On Windows PowerShell, use this for the API:
 cd backend; python -m venv .venv; .venv\Scripts\pip install -r requirements.txt; .venv\Scripts\uvicorn app.main:app --port 8000
 ```
 
-| Demo account | Email | What to try |
-|---|---|---|
-| Guest | `guest@staybnb.demo` | Upcoming, pending and past trips, a review to write, messages, wishlists |
-| Host | `host@staybnb.demo` | Two requests and a message to answer, a current guest, earnings, Superhost status |
-
-The login window has a button for each. The test card is `4242 4242 4242 4242`, with any future expiry, CVV and postcode.
+The same demo accounts work locally. Their emails are `guest@staybnb.demo` and `host@staybnb.demo`.
 
 ```bash
 cd backend && .venv/bin/python -m pytest          # 78 tests
@@ -177,12 +188,15 @@ Everything is under `/api/v1`. Errors always look like `{"error": {"code", "mess
 
 ## Deploy
 
-**API on Render.** Create a Blueprint from this repository; [render.yaml](render.yaml) has the settings. Set `FRONTEND_ORIGIN` to your Vercel address.
+**API on Railway**
 
-**API on Railway instead.** Set the root directory to `backend`, the start command to `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, and the variables `COOKIE_SECURE=true` and `FRONTEND_ORIGIN`. To keep data between deploys, attach a volume at `/data` and add `DATABASE_URL=sqlite:////data/staybnb.db` and `UPLOAD_DIR=/data/uploads`.
+- Root directory `backend`, start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/api/v1/health`
+- A volume at `/data`, so bookings and listings survive restarts. Keep it to one replica, because SQLite is a single file.
+- Variables: `DATABASE_URL=sqlite:////data/staybnb.db`, `UPLOAD_DIR=/data/uploads`, `COOKIE_SECURE=true`, `FRONTEND_ORIGIN` (the Vercel address), and the Supabase values from `backend/.env.example`
 
-**Site on Vercel.** Import the repository, set the root directory to `frontend`, and set `API_ORIGIN` to the API's address with no trailing slash. It's read at build time, so redeploy if it changes.
+**Site on Vercel**
 
-**Supabase.** Add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to the API, and `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to Vercel. Add the live site's `/auth/callback` and `/auth/reset` addresses in Supabase.
+- Root directory `frontend`
+- Variables: `API_ORIGIN` (the Railway address, starting with `https://` and with nothing after the domain) and the `NEXT_PUBLIC_` values from `frontend/.env.example`. They're read at build time, so redeploy after changing them.
 
-Render's free plan sleeps when idle, so the first visit can take about a minute. It also has no permanent disk, so the demo data resets on restart.
+**Supabase:** set the Site URL to the Vercel address, and add its `/auth/callback` and `/auth/reset` addresses as redirect URLs.

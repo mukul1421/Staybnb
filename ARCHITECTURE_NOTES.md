@@ -1,6 +1,6 @@
 # Architecture notes
 
-The decisions behind the code, and the trade-offs, in the order someone might ask about them.
+The main design decisions and their trade-offs.
 
 ## How do you stop double bookings?
 
