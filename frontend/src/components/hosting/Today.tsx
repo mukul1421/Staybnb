@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Avatar, EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { useUser } from "@/hooks/useAuth";
 import { HOST, useHostAction, useHostToday } from "@/hooks/useHosting";
+import { useOpenBookingThread } from "@/hooks/useMessages";
 import { useMoney } from "@/hooks/useMoney";
 import { api, errorMessage } from "@/lib/api";
 import { dateRange, firstName, guestSummary } from "@/lib/format";
@@ -81,6 +82,7 @@ function ReservationCard({ booking }: { booking: Booking }) {
   const close = () => setDialog(null);
   const guest = firstName(booking.guest_name);
   const url = `/host/bookings/${booking.confirmation_code}`;
+  const openThread = useOpenBookingThread(booking.confirmation_code, "host");
   const accept = useHostAction(
     () => api.post(`${url}/accept`),
     () => toast(`Booking confirmed. ${guest} has been notified.`),
@@ -120,6 +122,8 @@ function ReservationCard({ booking }: { booking: Booking }) {
           <Button look="outline" className="w-full" onClick={() => setDialog("review")}>Review {guest}</Button>
         )}
       </div>
+
+      <Button look="link" className="mt-3 self-start text-sm" loading={openThread.isPending} onClick={() => openThread.mutate()}>Message {guest}</Button>
 
       {(dialog === "decline" || dialog === "cancel") && <ReasonModal url={url} guest={guest} kind={dialog} onClose={close} />}
       {dialog === "review" && <GuestReviewModal url={url} guest={guest} onClose={close} />}

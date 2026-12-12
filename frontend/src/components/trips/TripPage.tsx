@@ -11,6 +11,7 @@ import { Avatar, ErrorState, Skeleton } from "@/components/ui/misc";
 import { ConfirmModal } from "@/components/ui/Modal";
 import { Photo } from "@/components/ui/Photo";
 import { useMoney } from "@/hooks/useMoney";
+import { useOpenBookingThread } from "@/hooks/useMessages";
 import { api, errorMessage } from "@/lib/api";
 import { clockTime, firstName, guestSummary, longDate, parseUtc, POLICY_TEXT } from "@/lib/format";
 import type { Booking, CancelPreview } from "@/lib/types";
@@ -26,6 +27,7 @@ export function TripPage({ code }: { code: string }) {
   });
   const [dialog, setDialog] = useState<"cancel" | "review" | null>(null);
   const money = useMoney();
+  const openThread = useOpenBookingThread(code, "guest");
 
   if (error) return <ErrorState message={errorMessage(error)} onRetry={() => refetch()} />;
   if (!trip) return <div className="space-y-6"><Skeleton className="h-10 w-1/2" /><Skeleton className="h-80" /></div>;
@@ -80,6 +82,7 @@ export function TripPage({ code }: { code: string }) {
           <PriceLines price={trip.price} withTaxes />
           <p className="mt-4 text-sm text-muted">Card ending {trip.card_last4}</p>
           <div className="mt-6 flex flex-col gap-3 print:hidden">
+            <Button look="dark" loading={openThread.isPending} onClick={() => openThread.mutate()}>Message host</Button>
             <Button look="outline" onClick={() => window.print()}>Get receipt</Button>
             {trip.can_cancel && <Button look="soft" onClick={() => setDialog("cancel")}>{trip.status === "pending" ? "Withdraw request" : "Cancel reservation"}</Button>}
           </div>

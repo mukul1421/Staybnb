@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { Providers } from "@/components/layout/Providers";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" className={inter.variable}>
+    <html lang="en-IN" className={inter.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
       <body><Providers>{children}</Providers></body>
     </html>
   );

@@ -8,6 +8,8 @@ export interface User {
   name: string;
   email: string;
   avatar_url: string | null;
+  bio: string;
+  languages: string[];
   is_host: boolean;
   is_superhost: boolean;
   created_at: string;
@@ -315,4 +317,46 @@ export interface AppNotification {
   payload: { code?: string; listing?: string };
   read_at: string | null;
   created_at: string;
+}
+
+export type Role = "guest" | "host";
+
+interface ConversationHeader {
+  id: number;
+  role: Role;
+  listing_id: number;
+  listing_title: string;
+  listing_photo: string | null;
+  other_name: string;
+  other_avatar: string | null;
+}
+
+export interface Conversation extends ConversationHeader {
+  last_message: string;
+  last_message_at: string;
+  unread: number;
+}
+
+export interface Message {
+  id: number;
+  sender_id: number;
+  body: string;
+  created_at: string;
+}
+
+export interface Thread extends ConversationHeader {
+  booking: { confirmation_code: string; status: BookingStatus; check_in: string; check_out: string } | null;
+  messages: Message[];
+}
+
+export interface HostReview {
+  id: number;
+  listing_title: string;
+  author_name: string;
+  author_avatar: string | null;
+  overall: number;
+  body: string;
+  private_note: string;
+  host_reply: string | null;
+  published_at: string;
 }

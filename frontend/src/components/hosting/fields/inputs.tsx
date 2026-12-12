@@ -36,7 +36,7 @@ export function Toggle({ label, hint, checked, onChange }: ToggleProps) {
     <label className="flex cursor-pointer items-center justify-between gap-6 py-4">
       <span><span className="block font-semibold">{label}</span>{hint && <span className="text-sm text-muted">{hint}</span>}</span>
       <input type="checkbox" role="switch" checked={checked} onChange={(event) => onChange(event.target.checked)} className="peer sr-only" />
-      <span aria-hidden="true" className="relative h-8 w-12 shrink-0 rounded-full bg-[#b0b0b0] transition peer-checked:bg-ink peer-focus-visible:outline-2 after:absolute after:top-0.5 after:left-0.5 after:size-7 after:rounded-full after:bg-surface after:transition peer-checked:after:translate-x-4" />
+      <span aria-hidden="true" className="relative h-8 w-12 shrink-0 rounded-full bg-edge transition peer-checked:bg-ink peer-focus-visible:outline-2 after:absolute after:top-0.5 after:left-0.5 after:size-7 after:rounded-full after:bg-surface after:transition peer-checked:after:translate-x-4" />
     </label>
   );
 }
@@ -57,7 +57,7 @@ export function NumberField({ label, hint, prefix, suffix, value, max = 1_000_00
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-medium">{label}</span>
-      <span className="flex items-center gap-1 rounded-lg border border-[#8c8c8c] px-4 focus-within:outline-2">
+      <span className="flex items-center gap-1 rounded-lg border border-edge px-4 focus-within:outline-2">
         {prefix}
         <input
           inputMode="numeric"
@@ -93,7 +93,7 @@ export function SelectField({ label, value, options, onChange }: SelectFieldProp
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-medium">{label}</span>
-      <select value={value} onChange={(event) => onChange(event.target.value)} className="w-full rounded-lg border border-[#8c8c8c] bg-surface px-4 py-3">
+      <select value={value} onChange={(event) => onChange(event.target.value)} className="w-full rounded-lg border border-edge bg-surface px-4 py-3">
         {options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
       </select>
     </label>

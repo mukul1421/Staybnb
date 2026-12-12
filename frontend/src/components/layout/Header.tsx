@@ -79,7 +79,7 @@ export function Header() {
     <>
       <div aria-hidden="true" className={isProductPage ? "h-[140px] md:h-[186px]" : "h-20"} />
       <header className={`fixed inset-x-0 top-0 z-30 border-b border-hair bg-surface transition-[height] duration-200 ${
-        expanded ? "md:h-[186px] md:bg-gradient-to-b md:from-surface md:from-40% md:to-[#f8f8f8]" : "md:h-20"}`}>
+        expanded ? "md:h-[186px] md:bg-gradient-to-b md:from-surface md:from-40% md:to-soft" : "md:h-20"}`}>
         <div className="mx-auto hidden h-20 max-w-[1760px] grid-cols-[1fr_auto_1fr] items-center px-6 md:grid lg:px-12">
           <Logo />
           {expanded ? <ProductTabs path={path} /> : (

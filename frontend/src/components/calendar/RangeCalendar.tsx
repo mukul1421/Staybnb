@@ -75,7 +75,7 @@ export function RangeCalendar({ checkin, checkout, onChange, availability, month
           aria-pressed={isEnd}
           title={tooShort && availability ? `${availability.min_nights}-night minimum` : undefined}
           className={`mx-auto grid aspect-square w-full max-w-12 place-items-center rounded-full border border-transparent text-sm font-medium transition-colors ${
-            isEnd ? "bg-ink text-surface" : enabled ? "hover:border-ink" : "text-[#b0b0b0] line-through"
+            isEnd ? "bg-ink text-surface" : enabled ? "hover:border-ink" : "text-edge line-through"
           } ${tooShort ? "text-muted" : ""}`}
         >
           {Number(day.slice(8))}

@@ -57,10 +57,10 @@ export function ReviewModal({ trip, onClose }: { trip: Booking; onClose: () => v
       <h3 className="mb-3 text-xl font-semibold">How was your stay at {trip.listing_title}?</h3>
       {SCORES.map(([key, label]) => <StarInput key={key} label={label} value={scores[key] ?? 0} onChange={(value) => setScores({ ...scores, [key]: value })} />)}
       <label className="mt-6 block font-semibold">Public review
-        <textarea rows={4} maxLength={2000} value={body} onChange={(event) => setBody(event.target.value)} placeholder="What should other guests know?" className="mt-2 w-full rounded-lg border border-[#8c8c8c] p-4 font-normal" />
+        <textarea rows={4} maxLength={2000} value={body} onChange={(event) => setBody(event.target.value)} placeholder="What should other guests know?" className="mt-2 w-full rounded-lg border border-edge p-4 font-normal" />
       </label>
       <label className="mt-4 block font-semibold">Private note to {firstName(trip.host_name)} <span className="font-normal text-muted">(optional)</span>
-        <textarea rows={2} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} className="mt-2 w-full rounded-lg border border-[#8c8c8c] p-4 font-normal" />
+        <textarea rows={2} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} className="mt-2 w-full rounded-lg border border-edge p-4 font-normal" />
       </label>
     </Modal>
   );

@@ -50,6 +50,9 @@ export const ChatIcon = line(<path d="M4 5h16v11H10l-4 4v-4H4Z" />);
 export const BellIcon = line(<path d="M6 16V11a6 6 0 1 1 12 0v5l1.500 2h-15ZM10 20.500h4" />);
 export const MedalIcon = line(<><circle cx="12" cy="15" r="5" /><path d="m9 10-3-7h4l2 4 2-4h4l-3 7M12 13v4" /></>);
 export const TagIcon = line(<><path d="M4 4h8l8 8-8 8-8-8Z" /><circle cx="8.500" cy="8.500" r="1" /></>);
+export const MoonIcon = line(<path d="M20 14.5A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z" />);
+export const SunIcon = line(<><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400" /></>);
+export const SendIcon = line(<path d="M12 20V5m-6 6 6-6 6 6" />, 2.2);
 
 const HEART = "M12 20.500C5.500 16 2.800 12.500 2.800 8.800A4.900 4.900 0 0 1 12 6.600a4.900 4.900 0 0 1 9.200 2.200c0 3.700-2.700 7.200-9.200 11.700Z";
 

@@ -9,6 +9,7 @@ import { Logo } from "@/components/layout/Header";
 import { RequireLogin } from "@/components/layout/RequireLogin";
 import { Button } from "@/components/ui/Button";
 import { useSession, useUser } from "@/hooks/useAuth";
+import { useUnread } from "@/hooks/useMessages";
 import { errorMessage } from "@/lib/api";
 import { useUi } from "@/stores/ui";
 
@@ -23,8 +24,10 @@ const TABS = [
 export function HostShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { user } = useUser();
+  const unread = useUnread("host");
   const tabs = (user?.is_host ? TABS : []).map((tab) => ({
     ...tab,
+    label: tab.label === "Messages" && unread ? `Messages (${unread})` : tab.label,
     current: tab.href === "/hosting" ? path === tab.href : path.startsWith(tab.href),
   }));
 
@@ -35,7 +38,7 @@ export function HostShell({ children }: { children: ReactNode }) {
         <nav aria-label="Hosting" className="hidden gap-2 md:flex">
           {tabs.map(({ label, href, current }) => (
             <Link
-              key={label}
+              key={href}
               href={href}
               aria-current={current ? "page" : undefined}
               className={`rounded-full px-4 py-2 text-sm font-medium hover:bg-soft ${current ? "bg-soft text-ink" : "text-muted"}`}
@@ -55,7 +58,7 @@ export function HostShell({ children }: { children: ReactNode }) {
         <nav aria-label="Hosting" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-hair bg-surface md:hidden">
           {tabs.map(({ label, href, Icon, current }) => (
             <Link
-              key={label}
+              key={href}
               href={href}
               aria-current={current ? "page" : undefined}
               className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${current ? "text-rausch" : "text-muted"}`}

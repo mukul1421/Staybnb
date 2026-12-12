@@ -210,7 +210,7 @@ function ReviewsModal({ listing, initialText, onClose }: ReviewsModalProps) {
               <option value="lowest">Lowest rated</option>
             </select>
           </div>
-          <label className="mb-8 flex items-center gap-3 rounded-full border border-[#8c8c8c] px-4 py-3 focus-within:outline-2">
+          <label className="mb-8 flex items-center gap-3 rounded-full border border-edge px-4 py-3 focus-within:outline-2">
             <SearchIcon width={16} height={16} />
             <input
               type="search"

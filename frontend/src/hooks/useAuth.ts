@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { api } from "@/lib/api";
+import { finishSignIn } from "@/lib/supabase";
 import type { User } from "@/lib/types";
 import { useUi } from "@/stores/ui";
 
@@ -41,7 +42,8 @@ export function useSession() {
     mutationFn: () => api.post<User>("/me/become-host"),
     onSuccess: signedIn,
   });
-  return { login, signup, logout, becomeHost };
+  const { mutateAsync: completeSupabase } = useMutation({ mutationFn: finishSignIn, onSuccess: signedIn });
+  return { login, signup, logout, becomeHost, completeSupabase };
 }
 
 /** Runs the action now if signed in, otherwise right after logging in. */

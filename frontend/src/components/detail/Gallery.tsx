@@ -18,7 +18,7 @@ export function Gallery({ photos, title }: { photos: string[]; title: string }) 
             <Photo src={photo} alt="" width={n === 0 ? 700 : 350} loading="eager" className="size-full transition hover:brightness-90" />
           </button>
         ))}
-        <button type="button" onClick={() => setOpen(true)} className="absolute right-6 bottom-6 flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-[#222] shadow-pill hover:bg-soft">
+        <button type="button" onClick={() => setOpen(true)} className="absolute right-6 bottom-6 flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-[#222] shadow-pill hover:brightness-95">
           <GridIcon width={16} height={16} /> Show all photos
         </button>
       </div>

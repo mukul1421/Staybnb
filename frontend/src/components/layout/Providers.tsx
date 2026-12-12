@@ -6,7 +6,7 @@ import { ApiError } from "@/lib/api";
 import { useUi } from "@/stores/ui";
 import { Toasts } from "@/components/ui/misc";
 import { SaveModal } from "@/components/wishlist/SaveModal";
-import { LoginModal } from "./LoginModal";
+import { LoginModal } from "@/components/login/LoginModal";
 
 function createClient() {
   return new QueryClient({

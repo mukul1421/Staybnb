@@ -110,7 +110,7 @@ export function Checkout({ listingId }: { listingId: number }) {
           {!listing.instant_book && (
             <Block title="Message the host">
               <p className="mb-3 text-muted">Share why you&apos;re travelling, who&apos;s coming, and why you love the space.</p>
-              <textarea aria-label="Message to the host" rows={4} maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={`Hi ${firstName(listing.host.name)}! I'll be visiting…`} className="w-full rounded-lg border border-[#8c8c8c] p-4" />
+              <textarea aria-label="Message to the host" rows={4} maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={`Hi ${firstName(listing.host.name)}! I'll be visiting…`} className="w-full rounded-lg border border-edge p-4" />
             </Block>
           )}
           <Block title="Cancellation policy"><PolicyNote listing={listing} checkin={checkin} /></Block>

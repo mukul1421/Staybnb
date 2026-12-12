@@ -48,7 +48,7 @@ export function SaveModal({ listingId }: { listingId: number }) {
       <Modal title="Create wishlist" onClose={close}>
         <form onSubmit={(event: FormEvent) => { event.preventDefault(); create.mutate(); }}>
           <input autoFocus required maxLength={MAX_NAME} aria-label="Name" placeholder="Name" value={name} onChange={(event) => setName(event.target.value)}
-            className="w-full rounded-lg border border-[#8c8c8c] px-4 py-4" />
+            className="w-full rounded-lg border border-edge px-4 py-4" />
           <p className="mt-2 mb-6 text-xs font-semibold text-muted">{name.length}/{MAX_NAME} characters</p>
           <Button type="submit" look="dark" className="w-full" disabled={!name.trim()} loading={create.isPending}>Create</Button>
         </form>

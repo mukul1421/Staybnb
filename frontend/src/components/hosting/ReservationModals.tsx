@@ -55,7 +55,7 @@ export function ReasonModal({ url, guest, kind, onClose }: ReservationModalProps
         <select
           value={reason}
           onChange={(event) => setReason(event.target.value)}
-          className="mt-2 w-full rounded-lg border border-[#8c8c8c] bg-surface px-4 py-3 font-normal"
+          className="mt-2 w-full rounded-lg border border-edge bg-surface px-4 py-3 font-normal"
         >
           <option value="" disabled>Choose a reason</option>
           {REASONS.map((text) => <option key={text}>{text}</option>)}
@@ -97,7 +97,7 @@ export function GuestReviewModal({ url, guest, onClose }: ReservationModalProps)
           maxLength={2000}
           value={body}
           onChange={(event) => setBody(event.target.value)}
-          className="mt-2 w-full rounded-lg border border-[#8c8c8c] p-4 font-normal"
+          className="mt-2 w-full rounded-lg border border-edge p-4 font-normal"
         />
       </label>
     </Modal>

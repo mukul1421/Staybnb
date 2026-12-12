@@ -68,8 +68,8 @@ export function BookingCard(props: BookingState) {
           ) : hasDates && isLoading ? <span className="text-muted">Getting your price…</span> : <span className="font-semibold">Add dates for prices</span>}
         </div>
 
-        <div className="relative rounded-lg border border-[#b0b0b0] text-sm">
-          <button type="button" aria-expanded={panel === "dates"} onClick={() => setPanel(panel === "dates" ? null : "dates")} className="grid w-full grid-cols-2 divide-x divide-[#b0b0b0] text-left">
+        <div className="relative rounded-lg border border-edge text-sm">
+          <button type="button" aria-expanded={panel === "dates"} onClick={() => setPanel(panel === "dates" ? null : "dates")} className="grid w-full grid-cols-2 divide-x divide-edge text-left">
             {([["Check-in", checkin], ["Checkout", checkout]] as const).map(([label, day]) => (
               <span key={label} className="px-3 py-2.5">
                 <span className="block text-[10px] font-bold uppercase">{label}</span>
@@ -77,7 +77,7 @@ export function BookingCard(props: BookingState) {
               </span>
             ))}
           </button>
-          <button type="button" aria-expanded={panel === "guests"} onClick={() => setPanel(panel === "guests" ? null : "guests")} className="flex w-full items-center justify-between border-t border-[#b0b0b0] px-3 py-2.5 text-left">
+          <button type="button" aria-expanded={panel === "guests"} onClick={() => setPanel(panel === "guests" ? null : "guests")} className="flex w-full items-center justify-between border-t border-edge px-3 py-2.5 text-left">
             <span><span className="block text-[10px] font-bold uppercase">Guests</span>{guestSummary(guests)}</span>
             <ChevronDown width={16} height={16} className={panel === "guests" ? "rotate-180" : ""} />
           </button>

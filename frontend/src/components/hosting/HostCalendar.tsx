@@ -79,7 +79,7 @@ function MonthView({ listingId }: { listingId: number }) {
             const day = byDay.get(iso);
             const isPast = iso < today;
             const selected = iso >= first && iso <= last;
-            const tone = selected ? "border-ink bg-ink text-surface" : day?.booking_code ? "border-transparent bg-[#ffe9ee] text-[#222]" : day?.is_blocked ? "border-line bg-hair text-muted" : "border-line hover:border-ink";
+            const tone = selected ? "border-ink bg-ink text-surface" : day?.booking_code ? "border-transparent bg-rausch/15" : day?.is_blocked ? "border-line bg-hair text-muted" : "border-line hover:border-ink";
             return (
               <button key={iso} type="button" disabled={isPast} aria-pressed={selected}
                 aria-label={[shortDate(iso), day?.guest_name ? `booked by ${day.guest_name}` : day?.is_blocked ? "blocked" : day && money(day.price)].filter(Boolean).join(", ")}
@@ -94,7 +94,7 @@ function MonthView({ listingId }: { listingId: number }) {
             );
           })}
         </div>
-        <div className="mt-4 flex gap-5 text-sm text-muted"><Key tone="bg-[#ffe9ee]">Booked</Key><Key tone="bg-hair border border-line">Blocked</Key></div>
+        <div className="mt-4 flex gap-5 text-sm text-muted"><Key tone="bg-rausch/15">Booked</Key><Key tone="bg-hair border border-line">Blocked</Key></div>
       </section>
       <aside>
         {span && data ? <EditDays key={`${first}-${last}`} listingId={listingId} first={first} last={last} days={data.filter(({ day }) => day >= first && day <= last)} onDone={() => setSpan(null)} /> : <p className="rounded-2xl border border-line p-6 text-muted">Click a date, or drag across several, to change the price or block them.</p>}

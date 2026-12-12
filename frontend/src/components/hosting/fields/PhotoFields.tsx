@@ -56,7 +56,7 @@ export function PhotoFields({ values: { photos }, change }: FieldsProps) {
         <input ref={picker} type="file" aria-label="Upload photos" multiple accept="image/jpeg,image/png,image/webp" className="hidden"
           onChange={(event) => { void upload([...(event.target.files ?? [])]); event.target.value = ""; }} />
         <form onSubmit={(event) => { event.preventDefault(); addLink(); }} className="mx-auto mt-4 flex max-w-lg gap-2">
-          <input aria-label="Photo link" placeholder="https://… paste a photo link" value={link} onChange={(event) => setLink(event.target.value)} className="min-w-0 flex-1 rounded-lg border border-[#8c8c8c] px-4" />
+          <input aria-label="Photo link" placeholder="https://… paste a photo link" value={link} onChange={(event) => setLink(event.target.value)} className="min-w-0 flex-1 rounded-lg border border-edge px-4" />
           <Button look="dark" type="submit">Add</Button>
         </form>
       </div>

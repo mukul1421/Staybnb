@@ -50,7 +50,7 @@ export function SearchBar({ initial, initialPanel = null, onSearch }: SearchBarP
 
   const segment = (name: Panel) =>
     `group relative flex h-full items-center rounded-full text-left transition ${
-      panel === name ? "bg-surface shadow-pill" : panel ? "hover:bg-[#dddddd]" : "hover:bg-hair"
+      panel === name ? "bg-surface shadow-pill" : panel ? "hover:bg-line" : "hover:bg-hair"
     } ${name !== "where" && !panel ? "before:absolute before:left-0 before:h-8 before:w-px before:bg-line hover:before:hidden" : ""}`;
 
   const clearButton = (label: string, onClear: () => void) => (
@@ -63,7 +63,7 @@ export function SearchBar({ initial, initialPanel = null, onSearch }: SearchBarP
     <form
       role="search"
       onSubmit={(event) => { event.preventDefault(); submit(); }}
-      className={`relative mx-auto grid h-[66px] w-full max-w-[850px] grid-cols-[1.1fr_1.1fr_1.1fr] rounded-full border border-line shadow-pill transition-colors ${panel ? "bg-[#ebebeb]" : "bg-surface"}`}
+      className={`relative mx-auto grid h-[66px] w-full max-w-[850px] grid-cols-[1.1fr_1.1fr_1.1fr] rounded-full border border-line shadow-pill transition-colors ${panel ? "bg-hair" : "bg-surface"}`}
     >
       <div className={segment("where")}>
         <label className="block h-full w-full cursor-pointer px-8 py-3.5">
@@ -143,7 +143,7 @@ export function MobileSearch({ initial, onClose }: { initial: StaySearch; onClos
     where: (
       <>
         <input value={draft.location} onChange={(event) => update({ location: event.target.value })} placeholder="Search destinations" aria-label="Destination"
-          className="mb-4 w-full rounded-xl border border-[#8c8c8c] px-4 py-4" />
+          className="mb-4 w-full rounded-xl border border-edge px-4 py-4" />
         <WherePanel text={draft.location.split(",")[0]} onPick={(location) => { update({ location }); setPanel("when"); }} />
       </>
     ),

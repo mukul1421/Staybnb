@@ -158,7 +158,7 @@ class HostReviewListItem(BaseModel):
     author_avatar: str | None
     overall: int
     body: str
-    private_note: str | None
+    private_note: str
     host_reply: str | None
     published_at: datetime
 

@@ -38,7 +38,7 @@ export function WherePanel({ text, onPick }: WherePanelProps) {
           onClick={() => onPick(`${place.name}, ${place.country}`)}
           className="flex w-full items-center gap-4 rounded-xl px-4 py-2 text-left hover:bg-soft focus:bg-soft"
         >
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#fff1f3] text-rausch"><PinIcon /></span>
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-rausch/10 text-rausch"><PinIcon /></span>
           <span>
             <span className="block font-medium">{place.name}, {place.country}</span>
             <span className="text-sm text-muted">{plural(place.listing_count, "home")} to explore</span>

@@ -4,7 +4,7 @@ const STYLES = {
   primary: "cta text-white hover:brightness-95",
   dark: "bg-ink text-surface hover:opacity-90",
   outline: "border border-ink bg-surface text-ink hover:bg-soft",
-  soft: "bg-[#f2f2f2] text-ink hover:bg-hair",
+  soft: "bg-fill text-ink hover:bg-hair",
   link: "underline underline-offset-2 hover:text-muted !p-0",
 };
 

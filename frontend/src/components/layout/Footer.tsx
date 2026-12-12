@@ -3,14 +3,26 @@
 import Link from "next/link";
 import { GlobeIcon } from "@/components/icons";
 import { useUi } from "@/stores/ui";
+import { ThemeToggle } from "./ThemeToggle";
 
-const COLUMNS = {
-  Support: ["Help Centre", "Stay protection", "Anti-discrimination", "Disability support", "Cancellation options", "Report neighbourhood concern"],
-  Hosting: ["Staybnb your home", "Protection for Hosts", "Hosting resources", "Community forum", "Hosting responsibly"],
-  Staybnb: ["Newsroom", "Careers", "Investors", "Gift cards"],
+const COLUMNS: Record<string, [string, string][]> = {
+  Support: [
+    ["Help Centre", "/help"],
+    ["Cancellation options", "/help/cancellation"],
+    ["Report a problem", "/help/safety"],
+    ["Accessibility", "/help/accessibility"],
+  ],
+  Hosting: [
+    ["Staybnb your home", "/hosting"],
+    ["Hosting resources", "/help/hosting"],
+    ["Reviews", "/help/reviews"],
+  ],
+  Staybnb: [
+    ["Booking a stay", "/help/booking"],
+    ["Payments", "/help/payments"],
+    ["Contacting your host", "/help/messages"],
+  ],
 };
-
-export const comingSoon = (feature: string) => `/coming-soon?feature=${encodeURIComponent(feature)}`;
 
 export function Footer() {
   const { currency, setCurrency } = useUi();
@@ -22,10 +34,8 @@ export function Footer() {
             <nav key={title} aria-label={title}>
               <h3 className="mb-4 font-semibold">{title}</h3>
               <ul className="space-y-3">
-                {links.map((label) => (
-                  <li key={label}>
-                    <Link href={label === "Staybnb your home" ? "/hosting" : comingSoon(label)} className="hover:underline">{label}</Link>
-                  </li>
+                {links.map(([label, href]) => (
+                  <li key={href}><Link href={href} className="hover:underline">{label}</Link></li>
                 ))}
               </ul>
             </nav>
@@ -34,12 +44,12 @@ export function Footer() {
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line py-6">
           <p>
             © {new Date().getFullYear()} Staybnb
-            {["Privacy", "Terms", "Your Privacy Choices"].map((label) => (
-              <span key={label}> · <Link href={comingSoon(label)} className="hover:underline">{label}</Link></span>
-            ))}
+            {" · "}<Link href="/help/privacy" className="hover:underline">Privacy</Link>
+            {" · "}<Link href="/help/terms" className="hover:underline">Terms</Link>
             <span className="mt-1 block text-muted">A student project inspired by Airbnb. Not affiliated with or endorsed by Airbnb, Inc.</span>
           </p>
-          <div className="flex items-center gap-4 font-semibold">
+          <div className="flex flex-wrap items-center gap-4 font-semibold">
+            <ThemeToggle className="flex items-center gap-2 hover:underline" />
             <span className="flex items-center gap-2"><GlobeIcon width={18} height={18} /> English (IN)</span>
             <button type="button" className="hover:underline" onClick={() => setCurrency(currency === "INR" ? "USD" : "INR")} aria-label={`Prices shown in ${currency}. Switch currency`}>
               {currency === "INR" ? "₹ INR" : "$ USD"}

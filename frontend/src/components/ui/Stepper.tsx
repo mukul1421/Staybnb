@@ -10,7 +10,7 @@ interface StepperProps {
 }
 
 const BUTTON =
-  "grid size-8 place-items-center rounded-full border border-[#b0b0b0] text-muted transition hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-30";
+  "grid size-8 place-items-center rounded-full border border-edge text-muted transition hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-30";
 
 export function Stepper({ label, hint, value, min = 0, max = 16, onChange }: StepperProps) {
   return (

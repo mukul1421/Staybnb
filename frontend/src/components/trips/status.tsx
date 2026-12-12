@@ -5,13 +5,13 @@ import { parseUtc } from "@/lib/format";
 import type { BookingStatus } from "@/lib/types";
 
 const LABELS: Record<BookingStatus, { text: string; tone: string }> = {
-  pending: { text: "Pending", tone: "bg-[#fff4e0] text-[#8a5300]" },
-  confirmed: { text: "Confirmed", tone: "bg-[#e6f4e7] text-[#006b04]" },
+  pending: { text: "Pending", tone: "bg-warning/10 text-warning" },
+  confirmed: { text: "Confirmed", tone: "bg-success/10 text-success" },
   completed: { text: "Completed", tone: "bg-soft text-ink" },
-  declined: { text: "Declined", tone: "bg-[#fdecea] text-error" },
+  declined: { text: "Declined", tone: "bg-error/10 text-error" },
   expired: { text: "Expired", tone: "bg-soft text-muted" },
   cancelled_by_guest: { text: "Cancelled", tone: "bg-soft text-muted" },
-  cancelled_by_host: { text: "Cancelled by host", tone: "bg-[#fdecea] text-error" },
+  cancelled_by_host: { text: "Cancelled by host", tone: "bg-error/10 text-error" },
 };
 
 export function StatusChip({ status }: { status: BookingStatus }) {

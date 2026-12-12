@@ -31,14 +31,14 @@ export function ListingRow({ title, subtitle, location }: ListingRowProps) {
           <h2 className="text-xl font-semibold">
             <Link href={searchHref({ ...EMPTY_SEARCH, location })} className="inline-flex items-center gap-2">
               {title}
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#f2f2f2]"><ArrowRight width={14} height={14} /></span>
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-fill"><ArrowRight width={14} height={14} /></span>
             </Link>
           </h2>
           {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
         </div>
         <div className="hidden gap-2 md:flex">
-          <RoundButton aria-label={`Scroll ${title} back`} disabled={edge.start} onClick={() => scroll(-1)} className="size-7! bg-[#f2f2f2]"><ChevronLeft /></RoundButton>
-          <RoundButton aria-label={`Scroll ${title} forward`} disabled={edge.end} onClick={() => scroll(1)} className="size-7! bg-[#f2f2f2]"><ChevronRight /></RoundButton>
+          <RoundButton aria-label={`Scroll ${title} back`} disabled={edge.start} onClick={() => scroll(-1)} className="size-7! bg-fill"><ChevronLeft /></RoundButton>
+          <RoundButton aria-label={`Scroll ${title} forward`} disabled={edge.end} onClick={() => scroll(1)} className="size-7! bg-fill"><ChevronRight /></RoundButton>
         </div>
       </div>
       <div

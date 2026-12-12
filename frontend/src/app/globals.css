@@ -7,6 +7,31 @@
   --hair: #ebebeb;
   --soft: #f7f7f7;
   --surface: #ffffff;
+  --fill: #f2f2f2;
+  --edge: #8c8c8c;
+  --success: #00750a;
+  --warning: #9a5b00;
+  --error: #c13515;
+  --pop: 0 8px 28px rgb(0 0 0 / 0.28);
+  --card: 0 6px 16px rgb(0 0 0 / 0.12);
+}
+
+/* Shadows don't show on dark pages, so raised things get a hairline instead. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f2f2f2;
+  --muted: #a9a9a9;
+  --line: #444444;
+  --hair: #333333;
+  --soft: #242424;
+  --surface: #181818;
+  --fill: #2d2d2d;
+  --edge: #767676;
+  --success: #62cf6a;
+  --warning: #f0b04f;
+  --error: #ff8a70;
+  --pop: 0 0 0 1px #444444, 0 8px 28px rgb(0 0 0 / 0.6);
+  --card: 0 0 0 1px #333333, 0 6px 16px rgb(0 0 0 / 0.4);
 }
 
 @theme inline {
@@ -16,6 +41,13 @@
   --color-hair: var(--hair);
   --color-soft: var(--soft);
   --color-surface: var(--surface);
+  --color-fill: var(--fill);
+  --color-edge: var(--edge);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --shadow-card: var(--card);
+  --shadow-pop: var(--pop);
   --font-sans: var(--font-inter), -apple-system, "Helvetica Neue", Roboto, sans-serif;
 }
 
@@ -23,12 +55,7 @@
   --color-rausch: #ff385c;
   --color-rausch-deep: #e00b41;
   --color-rausch-tint: #ffd1da;
-  --color-success: #008a05;
-  --color-warning: #c47700;
-  --color-error: #c13515;
   --shadow-pill: 0 3px 12px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.08);
-  --shadow-card: 0 6px 16px rgb(0 0 0 / 0.12);
-  --shadow-pop: 0 8px 28px rgb(0 0 0 / 0.28);
   --animate-fade: fade 0.2s ease;
   --animate-rise: rise 0.25s ease;
   --animate-heart: heart 0.3s ease;
@@ -62,6 +89,16 @@
     outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
+}
+
+/* Light map tiles, inverted and with the hues turned back. */
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
 }
 
 @utility cta {

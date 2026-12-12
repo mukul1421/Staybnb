@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HeartIcon, HomeIcon, SearchIcon, TripsIcon, UserIcon } from "@/components/icons";
+import { ChatIcon, HeartIcon, SearchIcon, TripsIcon, UserIcon } from "@/components/icons";
 import { useUser } from "@/hooks/useAuth";
+import { useUnread } from "@/hooks/useMessages";
 import { useUi } from "@/stores/ui";
 
 const ITEM = "flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium";
@@ -12,6 +13,7 @@ const ITEM = "flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-me
 export function MobileNav() {
   const path = usePathname();
   const { user } = useUser();
+  const unread = useUnread("guest");
   const openLogin = useUi((state) => state.openLogin);
   if (path.startsWith("/rooms/") || path.startsWith("/book/")) return null;
 
@@ -20,14 +22,14 @@ export function MobileNav() {
     { label: "Wishlists", href: "/wishlists", Icon: HeartIcon, active: path.startsWith("/wishlists") },
     ...(user ? [
       { label: "Trips", href: "/trips", Icon: TripsIcon, active: path.startsWith("/trips") },
-      { label: user.is_host ? "Hosting" : "Host", href: "/hosting", Icon: HomeIcon, active: false },
+      { label: unread ? `Messages (${unread})` : "Messages", href: "/messages", Icon: ChatIcon, active: path.startsWith("/messages") },
       { label: "Profile", href: "/account", Icon: UserIcon, active: path === "/account" },
     ] : []),
   ];
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-hair bg-surface md:hidden">
       {tabs.map(({ label, href, Icon, active }) => (
-        <Link key={label} href={href} aria-current={active ? "page" : undefined} className={`${ITEM} ${active ? "text-rausch" : "text-muted"}`}>
+        <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`${ITEM} ${active ? "text-rausch" : "text-muted"}`}>
           <Icon width={22} height={22} />{label}
         </Link>
       ))}

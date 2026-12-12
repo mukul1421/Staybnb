@@ -120,7 +120,7 @@ const GUEST_FEE = 0.14;
 
 const TITLE_MAX = 50;
 const DESCRIPTION_MAX = 2000;
-const BOX = "w-full rounded-lg border border-[#8c8c8c] p-4";
+const BOX = "w-full rounded-lg border border-edge p-4";
 
 export function TextFields({ values, change }: FieldsProps) {
   return (

@@ -89,7 +89,7 @@ function Toolbar({ wishlist }: { wishlist: WishlistDetail }) {
       {dialog === "rename" && (
         <ConfirmModal title="Rename wishlist" onClose={() => setDialog(null)} confirm={<Button look="dark" type="submit" form="rename" disabled={!name.trim()} loading={rename.isPending}>Save</Button>}>
           <form id="rename" onSubmit={(event: FormEvent) => { event.preventDefault(); rename.mutate(); }}>
-            <input autoFocus aria-label="Name" maxLength={50} value={name} onChange={(event) => setName(event.target.value)} className="w-full rounded-lg border border-[#8c8c8c] px-4 py-4" />
+            <input autoFocus aria-label="Name" maxLength={50} value={name} onChange={(event) => setName(event.target.value)} className="w-full rounded-lg border border-edge px-4 py-4" />
             <p className="mt-2 text-xs text-muted">{name.length}/50 characters</p>
           </form>
         </ConfirmModal>

@@ -37,7 +37,7 @@ export function ListingsGrid() {
     <>
       <div className="mb-8 flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold whitespace-nowrap sm:text-[32px]">Your listings</h1>
-        <Link href="/hosting/create" className="flex items-center gap-2 rounded-full bg-[#f2f2f2] whitespace-nowrap px-5 py-3 text-sm font-semibold hover:bg-hair">
+        <Link href="/hosting/create" className="flex items-center gap-2 rounded-full bg-fill whitespace-nowrap px-5 py-3 text-sm font-semibold hover:bg-hair">
           <PlusIcon width={16} height={16} /> Create listing
         </Link>
       </div>

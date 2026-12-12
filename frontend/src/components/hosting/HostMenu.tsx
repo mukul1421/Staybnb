@@ -17,6 +17,8 @@ export function HostMenu() {
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2"><EarningsCard /><SuperhostCard /></div>
       <nav aria-label="More" className="mt-10 flex max-w-sm flex-col divide-y divide-hair [&>a]:py-4 [&>a]:font-medium [&>a]:hover:underline">
         <Link href="/hosting/create">Create a new listing</Link>
+        <Link href="/hosting/reviews">Guest reviews</Link>
+        <Link href="/account">Edit your profile</Link>
         <Link href="/notifications">Notifications</Link>
         <Link href="/">Switch to travelling</Link>
       </nav>
@@ -75,7 +77,7 @@ function SuperhostCard() {
       <ul className="divide-y divide-hair">
         {data.criteria.map(({ key, label, target, current, met: done }) => (
           <li key={key} className="flex items-center gap-4 py-4">
-            <span role="img" aria-label={done ? "Met" : "Not met"} className={`grid size-7 shrink-0 place-items-center rounded-full ${done ? "bg-success text-white" : "bg-hair"}`}>{done ? <CheckIcon width={14} height={14} /> : <CloseIcon width={12} height={12} />}</span>
+            <span role="img" aria-label={done ? "Met" : "Not met"} className={`grid size-7 shrink-0 place-items-center rounded-full ${done ? "bg-success text-surface" : "bg-hair"}`}>{done ? <CheckIcon width={14} height={14} /> : <CloseIcon width={12} height={12} />}</span>
             <div className="flex-1"><h3 className="font-medium">{label}</h3><p className="text-sm text-muted">{target}</p></div>
             <span className="text-right font-semibold">{current}</span>
           </li>

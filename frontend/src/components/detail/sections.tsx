@@ -4,6 +4,7 @@ import { format, parseISO, subDays } from "date-fns";
 import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
 import { AmenityIcon, CalendarIcon, ChevronRight, LaurelIcon, MedalIcon, PinIcon } from "@/components/icons";
+import { ContactHost } from "@/components/messages/ContactHost";
 import { Button } from "@/components/ui/Button";
 import { Avatar, Skeleton, Stars } from "@/components/ui/misc";
 import { Modal } from "@/components/ui/Modal";
@@ -225,9 +226,9 @@ export function Location({ listing }: SectionProps) {
   );
 }
 
-export function MeetHost({ listing: { host } }: SectionProps) {
+export function MeetHost({ listing }: SectionProps) {
+  const { host } = listing;
   const name = firstName(host.name);
-  const [messaging, setMessaging] = useState(false);
   const stats = [
     { label: host.review_count === 1 ? "Review" : "Reviews", value: String(host.review_count) },
     ...(host.rating !== null ? [{ label: "Rating", value: `${formatRating(host.rating)}★` }] : []),
@@ -238,8 +239,8 @@ export function MeetHost({ listing: { host } }: SectionProps) {
   return (
     <section className="border-b border-line py-12">
       <h2 className="mb-6 text-xl font-semibold">Meet your host</h2>
-      <div className="grid gap-10 rounded-3xl bg-[#f7f5f2] p-6 text-[#222] md:grid-cols-[380px_1fr] md:p-10">
-        <div className="flex items-center justify-around self-start rounded-3xl bg-white p-8 shadow-card">
+      <div className="grid gap-10 rounded-3xl bg-soft p-6 md:grid-cols-[380px_1fr] md:p-10">
+        <div className="flex items-center justify-around self-start rounded-3xl bg-surface p-8 shadow-card">
           <div className="flex flex-col items-center">
             <Avatar name={host.name} src={host.avatar_url} size={104} />
             <div className="mt-2 text-2xl font-bold">{name}</div>
@@ -264,19 +265,12 @@ export function MeetHost({ listing: { host } }: SectionProps) {
             <p>Response rate: {host.response_rate}%</p>
             <p>Responds within {host.response_rate >= 95 ? "an hour" : "a few hours"}</p>
           </div>
-          <Button look="dark" onClick={() => setMessaging(true)}>Message host</Button>
-          <p className="border-t border-line pt-4 text-xs text-[#6a6a6a]">
+          <ContactHost listing={listing} />
+          <p className="border-t border-line pt-4 text-xs text-muted">
             To help protect your payment, always use Staybnb to send money and communicate with hosts.
           </p>
         </div>
       </div>
-      {messaging && (
-        <Modal title={`Message ${name}`} onClose={() => setMessaging(false)}>
-          <p className="py-6 text-center">
-            Messaging is coming soon. If you&apos;re sending a booking request, you can include a note at checkout.
-          </p>
-        </Modal>
-      )}
     </section>
   );
 }
