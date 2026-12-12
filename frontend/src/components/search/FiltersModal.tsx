@@ -10,6 +10,7 @@ import { useMoney } from "@/hooks/useMoney";
 import { api, type Query } from "@/lib/api";
 import { plural } from "@/lib/format";
 import { filterQuery, NO_FILTERS, type Filters } from "@/lib/filters";
+import { toggled } from "@/lib/toggled";
 
 const FIRST_AMENITIES = ["Wifi", "Kitchen", "Washer", "Dryer", "Air conditioning", "Heating", "Dedicated workspace", "TV", "Pool", "Free parking"];
 const PROPERTY_TYPES = ["House", "Apartment", "Villa", "Guesthouse", "Cabin", "Hotel", "Farm stay", "Tent"];
@@ -30,10 +31,6 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       {children}
     </button>
   );
-}
-
-function toggled<T>(list: T[], item: T): T[] {
-  return list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
 }
 
 interface PriceRangeProps {

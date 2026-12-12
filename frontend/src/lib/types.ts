@@ -266,6 +266,7 @@ export interface HostListing {
   safety: string[];
   highlights: string[];
   amenities: Amenity[];
+  category_slugs: string[];
   photos: string[];
   rating: number | null;
   review_count: number;
@@ -277,7 +278,6 @@ type ReadOnlyFields =
 
 export type ListingPatch = Partial<Omit<HostListing, ReadOnlyFields>> & {
   amenity_ids?: number[];
-  category_slugs?: string[];
   new_listing_promo?: boolean;
 };
 

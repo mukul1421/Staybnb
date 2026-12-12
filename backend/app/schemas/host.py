@@ -110,6 +110,7 @@ class HostListingOut(BaseModel):
     safety: list[str]
     highlights: list[str]
     amenities: list[AmenityOut]
+    category_slugs: list[str] = Field(validation_alias="categories")
     photos: list[str]
     rating: float | None
     review_count: int
@@ -118,6 +119,11 @@ class HostListingOut(BaseModel):
     @classmethod
     def photo_urls(cls, photos: list[object]) -> list[object]:
         return [getattr(photo, "url", photo) for photo in photos]
+
+    @field_validator("category_slugs", mode="before")
+    @classmethod
+    def slugs(cls, categories: list[object]) -> list[object]:
+        return [getattr(category, "slug", category) for category in categories]
 
 
 class TodayOut(BaseModel):
