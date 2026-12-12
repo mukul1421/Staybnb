@@ -16,9 +16,23 @@ class Settings(BaseSettings):
     session_days: int = 30
     seed_on_boot: bool = True
 
+    # Optional. Auth needs the first two; photo storage also needs the secret key.
+    supabase_url: str = ""
+    supabase_publishable_key: str = ""
+    supabase_secret_key: str = ""
+    supabase_bucket: str = "photos"
+
     service_fee_pct: int = 14
     tax_pct: int = 12
     host_fee_pct: int = 3
+
+    @property
+    def supabase_auth_enabled(self) -> bool:
+        return bool(self.supabase_url and self.supabase_publishable_key)
+
+    @property
+    def supabase_storage_enabled(self) -> bool:
+        return bool(self.supabase_url and self.supabase_secret_key)
 
 
 settings = Settings()

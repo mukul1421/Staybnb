@@ -1,4 +1,4 @@
-from datetime import date, time
+from datetime import date, datetime, time
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
@@ -149,6 +149,18 @@ class CalendarEdit(BaseModel):
     end: date
     is_blocked: bool = False
     price: Money | None = None
+
+
+class HostReviewListItem(BaseModel):
+    id: int
+    listing_title: str
+    author_name: str
+    author_avatar: str | None
+    overall: int
+    body: str
+    private_note: str | None
+    host_reply: str | None
+    published_at: datetime
 
 
 class UploadOut(BaseModel):

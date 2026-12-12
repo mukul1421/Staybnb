@@ -15,7 +15,7 @@ from app.repositories import bookings as booking_repo
 from app.repositories import listings as listing_repo
 from app.schemas.booking import BookingIn, BookingOut, CancelPreview, HostReviewIn, ReviewIn
 from app.schemas.listing import PriceOut
-from app.services import ratings, stays
+from app.services import messages, ratings, stays
 
 REQUEST_LIFETIME = timedelta(hours=24)
 REVIEW_WINDOW = timedelta(days=14)
@@ -183,6 +183,9 @@ def create(db: Session, guest: User, data: BookingIn) -> Booking:
         listing.new_listing_promo_remaining -= 1
     db.add(booking)
     transition(db, booking, "confirmed" if listing.instant_book else "pending", guest)
+    if data.message.strip():
+        conversation = messages.open_conversation(db, listing, guest_id)
+        messages.add_message(db, conversation, guest, data.message.strip())
     db.commit()
     return booking
 

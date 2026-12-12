@@ -1,7 +1,11 @@
-"""Mock sign-in: an email is enough, there are no passwords.
+"""Sign-in and sessions.
 
-Sessions are still real. The browser holds a random token in an httpOnly cookie
-and the database holds only its hash, so a leaked database can't be used to log in.
+With Supabase set up, people prove who they are there (Google, GitHub, or email and
+password) and we swap the result for our own session. Without it, an email is enough,
+which keeps local development and tests simple.
+
+The browser holds a random token in an httpOnly cookie and the database holds only
+its hash, so a leaked database can't be used to log in.
 """
 import hashlib
 import secrets
@@ -12,8 +16,12 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import utcnow
 from app.core.config import settings
-from app.core.errors import AppError, conflict
+from app.core.errors import AppError, conflict, forbidden
 from app.models import User, UserSession
+from app.services.supabase import Identity
+
+# Public accounts for trying the app. They never need a password.
+DEMO_EMAILS = {"guest@staybnb.demo", "host@staybnb.demo"}
 
 
 def _hash(token: str) -> str:
@@ -39,7 +47,24 @@ def close_session(db: Session, token: str) -> None:
         db.commit()
 
 
+def check_email_only_allowed(email: str) -> None:
+    """Once real sign-in exists, knowing an email must not be enough."""
+    if settings.supabase_auth_enabled and email.lower() not in DEMO_EMAILS:
+        raise forbidden("Log in with your password or a social account.")
+
+
+def user_for_identity(db: Session, identity: Identity) -> User:
+    """The account with this verified email, created on first sign-in."""
+    user = db.scalar(select(User).where(User.email == identity.email))
+    if user is None:
+        user = User(email=identity.email, name=identity.name, avatar_url=identity.avatar_url)
+        db.add(user)
+        db.flush()
+    return user
+
+
 def find_user(db: Session, email: str) -> User:
+    check_email_only_allowed(email)
     user = db.scalar(select(User).where(User.email == email.lower()))
     if user is None:
         raise AppError(404, "no_account", "We don't have an account for that email yet.")
@@ -47,6 +72,7 @@ def find_user(db: Session, email: str) -> User:
 
 
 def sign_up(db: Session, email: str, name: str) -> User:
+    check_email_only_allowed(email)
     if db.scalar(select(User.id).where(User.email == email.lower())):
         raise conflict("email_taken", "An account with that email already exists.")
     user = User(email=email.lower(), name=name.strip())

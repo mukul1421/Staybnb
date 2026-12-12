@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
 from app.core.db import Base, SessionLocal, engine
 from app.core.errors import AppError
-from app.routers import auth, bookings, host, listings, wishlists
+from app.routers import auth, bookings, host, listings, messages, wishlists
 from app.seed.run import seed_if_empty
 from app.services.bookings import sync_statuses
 
@@ -77,7 +77,7 @@ def on_validation_error(_: Request, error: RequestValidationError) -> JSONRespon
 
 
 PREFIX = "/api/v1"
-for module in (auth, listings, bookings, wishlists, host):
+for module in (auth, listings, bookings, messages, wishlists, host):
     app.include_router(module.router, prefix=PREFIX)
 
 settings.upload_dir.mkdir(parents=True, exist_ok=True)

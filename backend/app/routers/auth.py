@@ -1,12 +1,13 @@
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Response, UploadFile
 from sqlalchemy import select
 
 from app.core.clock import utcnow
 from app.core.config import settings
+from app.core.db import begin_immediate
 from app.models import Notification, User
 from app.routers.deps import SESSION_COOKIE, CurrentUser, Db, OptionalUser, SessionToken
-from app.schemas.user import LoginIn, NotificationOut, SignupIn, UserOut
-from app.services import auth
+from app.schemas.user import LoginIn, NotificationOut, ProfileIn, SignupIn, SupabaseLoginIn, UserOut
+from app.services import auth, supabase, uploads
 
 router = APIRouter(tags=["auth"])
 
@@ -29,6 +30,15 @@ def signup(data: SignupIn, response: Response, db: Db) -> User:
     return start_session(response, db, auth.sign_up(db, data.email, data.name))
 
 
+@router.post("/auth/supabase", response_model=UserOut)
+def login_with_supabase(data: SupabaseLoginIn, response: Response, db: Db) -> User:
+    """Swaps a Supabase sign-in for our own session cookie."""
+    db.commit()  # don't hold the write lock while we wait for Supabase
+    identity = supabase.verify_token(data.access_token)
+    begin_immediate(db)
+    return start_session(response, db, auth.user_for_identity(db, identity))
+
+
 @router.post("/auth/logout", status_code=204)
 def logout(response: Response, db: Db, token: SessionToken = None) -> None:
     if token:
@@ -39,6 +49,23 @@ def logout(response: Response, db: Db, token: SessionToken = None) -> None:
 @router.get("/me", response_model=UserOut | None)
 def me(user: OptionalUser) -> User | None:
     """null when logged out, so the page can ask without causing an error."""
+    return user
+
+
+@router.patch("/me", response_model=UserOut)
+def update_profile(data: ProfileIn, user: CurrentUser, db: Db) -> User:
+    user.name, user.bio, user.languages = data.name, data.bio, data.languages
+    db.commit()
+    return user
+
+
+@router.post("/me/avatar", response_model=UserOut)
+def update_avatar(file: UploadFile, user: CurrentUser, db: Db) -> User:
+    db.commit()  # storing the photo can be slow, so let other writes through
+    url = uploads.save_photo(file.file.read(uploads.MAX_BYTES + 1))
+    begin_immediate(db)
+    user.avatar_url = url
+    db.commit()
     return user
 
 

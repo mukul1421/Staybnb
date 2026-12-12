@@ -18,12 +18,13 @@ from sqlalchemy.orm import Session
 from app.core.clock import utcnow
 from app.core.db import Base, SessionLocal, engine
 from app.models import (
-    Amenity, Booking, BookingEvent, CalendarBlock, Category, Listing, ListingPhoto, ListingRoom,
-    Payment, Review, User, Wishlist, WishlistItem,
+    Amenity, Booking, BookingEvent, CalendarBlock, Category, Conversation, Listing, ListingPhoto,
+    ListingRoom, Message, Payment, Review, User, Wishlist, WishlistItem,
 )
 from app.models.booking import REVIEW_CATEGORIES
 from app.seed import catalog, photos
 from app.services import ratings, stays
+from app.services.messages import set_read
 
 REVIEW_WINDOW = timedelta(days=14)
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -54,6 +55,8 @@ class Seeder:
             self.add_past_stays(listing)
             self.add_future_stays(listing)
         self.add_demo_bookings()
+        self.db.flush()
+        self.add_conversations()
         self.add_wishlist()
         self.db.flush()
         for listing in self.listings:
@@ -366,6 +369,31 @@ class Seeder:
         )
         self.add_booking(fresh[1], me, self.today - 6 * day, 3, "completed", self.now - 9 * day)
         self.add_current_stay(mine[4])
+
+    def add_conversations(self) -> None:
+        """One thread per message sent with a request, plus one the host still has to answer."""
+        me, host = self.guests[0], self.hosts[0]
+        for booking in self.db.scalars(select(Booking).where(Booking.guest_message != "")):
+            self.add_thread(booking.listing, booking.guest, [(booking.guest, booking.guest_message)])
+        mine = [x for x in self.listings if x.host_id == host.id]
+        self.add_thread(mine[2], me, [
+            (me, "Hi Priya! Is there somewhere good for breakfast nearby?"),
+            (host, "Hello! Yes, the cafe at the end of the lane opens at 7. Try the parathas."),
+            (me, "Perfect, thank you. Would an early check-in around noon work?"),
+        ])
+
+    def add_thread(self, listing: Listing, guest: User, lines: list[tuple[User, str]]) -> None:
+        conversation = Conversation(listing_id=listing.id, guest_id=guest.id)
+        self.db.add(conversation)
+        self.db.flush()
+        for number, (sender, body) in enumerate(lines):
+            sent = self.now - timedelta(minutes=30 * (len(lines) - number))
+            message = Message(
+                conversation_id=conversation.id, sender_id=sender.id, body=body, created_at=sent
+            )
+            self.db.add(message)
+            self.db.flush()
+            set_read(conversation, sender, message.id)
 
     def add_current_stay(self, listing: Listing) -> None:
         """Past stays end 2+ days ago and future ones start 8+ days out."""
