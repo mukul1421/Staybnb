@@ -87,9 +87,9 @@ function MonthView({ listingId }: { listingId: number }) {
                 onPointerDown={() => { setSpan({ from: iso, to: iso }); setDragging(true); }}
                 onPointerEnter={() => dragging && setSpan((current) => current && { ...current, to: iso })}
                 onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSpan(span && event.shiftKey ? { ...span, to: iso } : { from: iso, to: iso }); } }}
-                className={`flex aspect-square min-w-0 flex-col justify-between rounded-lg border p-2 text-left text-sm transition-colors disabled:opacity-35 ${tone}`}>
+                className={`flex aspect-square min-w-0 flex-col justify-between rounded-lg border p-2 text-left text-sm max-sm:p-1 transition-colors disabled:opacity-35 ${tone}`}>
                 <span className={`font-semibold ${day?.is_blocked && !day.booking_code ? "line-through" : ""}`}>{format(date, "d")}</span>
-                <span className="truncate text-xs max-sm:text-[9px]">{day?.guest_name?.split(" ")[0] ?? (day?.is_blocked ? "Blocked" : day && money(day.price))}</span>
+                <span className="truncate text-xs max-sm:text-[10px] max-sm:tracking-tighter">{day?.guest_name?.split(" ")[0] ?? (day?.is_blocked ? "Blocked" : day && money(day.price))}</span>
               </button>
             );
           })}

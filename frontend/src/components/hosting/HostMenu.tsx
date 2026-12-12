@@ -14,7 +14,7 @@ export function HostMenu() {
   return (
     <>
       <h1 className="mb-8 text-[32px] font-semibold">Menu</h1>
-      <div className="grid items-start gap-8 lg:grid-cols-2"><EarningsCard /><SuperhostCard /></div>
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2"><EarningsCard /><SuperhostCard /></div>
       <nav aria-label="More" className="mt-10 flex max-w-sm flex-col divide-y divide-hair [&>a]:py-4 [&>a]:font-medium [&>a]:hover:underline">
         <Link href="/hosting/create">Create a new listing</Link>
         <Link href="/notifications">Notifications</Link>
@@ -54,8 +54,8 @@ function EarningsChart({ months }: { months: Earnings["months"] }) {
     <div role="group" aria-label="Earnings over the last six months">
       <div className="flex h-44 gap-2 border-b border-line">
         {months.map(({ month, amount }, n) => (
-          <button key={month} type="button" aria-label={`${monthName(month, "MMMM yyyy")}: ${money(amount)}`} className="group flex h-full flex-1 cursor-default flex-col items-center justify-end">
-            <span className={`mb-1 text-xs font-medium whitespace-nowrap tabular-nums ${n === months.length - 1 ? "" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}>{money(amount)}</span>
+          <button key={month} type="button" aria-label={`${monthName(month, "MMMM yyyy")}: ${money(amount)}`} className="group flex h-full min-w-0 flex-1 cursor-default flex-col items-center justify-end">
+            <span className={`mb-1 max-sm:text-[10px] text-xs font-medium whitespace-nowrap tabular-nums ${n === months.length - 1 ? "" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}>{money(amount)}</span>
             <span className="w-6 rounded-t bg-rausch transition group-hover:brightness-90" style={{ height: `${(amount / peak) * 85}%` }} />
           </button>
         ))}

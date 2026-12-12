@@ -26,7 +26,8 @@ ALLOWED: dict[str | None, set[str]] = {
     "pending": {"confirmed", "declined", "expired", "cancelled_by_guest"},
     "confirmed": {"completed", "cancelled_by_guest", "cancelled_by_host"},
 }
-NOTIFY_HOST = {"cancelled_by_guest"}  # the guest hears about everything else
+# Hosts hear about these, plus new requests and bookings. Guests hear about everything else.
+NOTIFY_HOST = {"cancelled_by_guest"}
 
 BOOKING_LOADS = (
     joinedload(Booking.listing).selectinload(Listing.photos),

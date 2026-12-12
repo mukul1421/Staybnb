@@ -16,11 +16,12 @@ export function MobileNav() {
   if (path.startsWith("/rooms/") || path.startsWith("/book/")) return null;
 
   const tabs = [
-    { label: "Explore", href: "/", Icon: SearchIcon, active: path === "/" || path.startsWith("/s/") },
+    { label: "Explore", href: "/", Icon: SearchIcon, active: path === "/" || path === "/homes" || path.startsWith("/s/") },
     { label: "Wishlists", href: "/wishlists", Icon: HeartIcon, active: path.startsWith("/wishlists") },
     ...(user ? [
       { label: "Trips", href: "/trips", Icon: TripsIcon, active: path.startsWith("/trips") },
-      { label: user.is_host ? "Hosting" : "Host", href: "/hosting", Icon: HomeIcon, active: path.startsWith("/hosting") },
+      { label: user.is_host ? "Hosting" : "Host", href: "/hosting", Icon: HomeIcon, active: false },
+      { label: "Profile", href: "/account", Icon: UserIcon, active: path === "/account" },
     ] : []),
   ];
   return (
