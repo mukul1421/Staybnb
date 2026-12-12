@@ -52,6 +52,18 @@ Where the brief was silent or contradicted itself, these are the choices I made.
 - Hosts choose browsing categories instead of two highlights, because categories affect where guests find the listing.
 - Deleting hides a listing but keeps it for past receipts. It's blocked while there are open reservations.
 
+## Messages
+
+- There is one conversation per guest and listing, so several bookings of the same home share it.
+- A note sent with a booking becomes the first message.
+- Open conversations refresh every 4 seconds, and only the latest 200 messages load.
+
+## Accounts
+
+- Accounts are matched by verified email, so Google and password logins with the same address share one account.
+- Once Supabase is on, email-only login works for the two demo accounts and nobody else.
+- The site starts in light mode, even if the device is set to dark.
+
 ## Not built
 
-Messaging, real payments, split payments, social login, co-hosts, dark mode and translations.
+Real payments, split payments, co-hosts, translations, Experiences and Services.

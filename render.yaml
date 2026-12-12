@@ -12,5 +12,11 @@ services:
         value: 3.11.9
       - key: COOKIE_SECURE
         value: "true"
+      - key: SUPABASE_URL # optional, see README
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY # only for cloud photos
+        sync: false
       - key: FRONTEND_ORIGIN
         sync: false # set to the Vercel address

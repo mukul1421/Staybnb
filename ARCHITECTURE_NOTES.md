@@ -47,13 +47,32 @@ Money is in whole paise because decimals like 0.1 aren't exact in floating point
 
 Logging in creates a random token. The browser gets it in an `httpOnly` cookie, which JavaScript can't read. The database only stores its SHA-256 hash, so a leaked database can't be used to log in. Logging out deletes the row, which a JWT couldn't do as simply.
 
-Emails aren't verified. That's a demo shortcut, and real use would need a password or an emailed code.
+Supabase handles proving who someone is (Google, GitHub or a password), and our API handles the session:
+
+1. The browser signs in with Supabase and gets an access token.
+2. It sends the token to `POST /auth/supabase`.
+3. The API asks Supabase who the token belongs to. It never trusts a name or email sent by the browser, and it refuses unconfirmed emails.
+4. It finds or creates the user with that email, then issues our usual cookie. The Supabase session is removed from the browser.
+
+So the rest of the app has one kind of session, however people sign in. Social login uses PKCE: the code in the redirect is useless without a secret kept by the browser that started it.
+
+Without Supabase settings, an email address is enough. Once they're set, that shortcut only works for the two demo accounts, because otherwise anyone who knew an email could take over the account.
+
+The request to Supabase can be slow, and SQLite allows one writer at a time. The endpoint therefore ends its transaction before calling Supabase and starts a new one afterwards. Photo uploads do the same.
 
 The browser only calls `/api` on the site's own address, and Next.js forwards it to FastAPI. The cookie is then first-party, so browsers that block third-party cookies aren't a problem. `SameSite=Lax` stops other sites from sending it with their own POST requests.
 
 ## Who can see what?
 
 The server decides. Host routes load the listing through `get_owned`, which checks the owner. Trips are checked against the guest. The street address is only sent once a booking is confirmed. Login screens in the frontend are for convenience, not security.
+
+## How do messages work?
+
+A conversation belongs to one guest and one listing, with a unique constraint on the pair. Each side stores the id of the last message they've read. Unread means "newer than that, and not mine", so there's no read flag on every message.
+
+The browser asks for new messages every 4 seconds while a conversation is open, and stops when the tab is hidden. Polling is simple and works on any host. WebSockets would be faster, but they need long-lived connections and a way to reach users on other servers.
+
+People outside a conversation get "not found" rather than "forbidden", so they can't discover which ones exist.
 
 ## How does search work?
 
@@ -78,13 +97,16 @@ Search reads ratings constantly, but they only change when a review is published
 - **Photos use `<img>`, not `next/image`.** Hosts can paste a link to any site, and the image optimiser would then have to fetch any address. Unsplash already resizes. Cards load one photo each until someone interacts.
 - **The map loads only in the browser**, because Leaflet needs `window`.
 
+## How does dark mode work?
+
+Components use named colours such as `bg-surface` and `text-ink`, which are CSS variables. `data-theme="dark"` on `<html>` swaps their values, so components don't need dark versions of their classes. A tiny script in `<head>` applies the saved theme before the first paint, which avoids a white flash. Map tiles are light images, so a CSS filter darkens them.
+
 ## Uploads
 
-The server checks the first bytes of the file, not its name, allows JPG, PNG and WebP up to 5 MB, and picks a random filename. This blocks disguised files and path tricks. In production these would go to cloud storage.
+The server checks the first bytes of the file, not its name, allows JPG, PNG and WebP up to 5 MB, and picks a random filename. This blocks disguised files and path tricks. They go to a Supabase Storage bucket when its secret key is set, otherwise to local disk. The key stays on the server.
 
 ## What I'd do next
 
 1. PostgreSQL with an exclusion constraint, and Alembic migrations. Tables are currently made by `create_all`, which can't change an existing one.
-2. Verified login and rate limits.
-3. Cloud storage for photos.
-4. Browser tests in CI. The main guest and host journeys were checked with Playwright scripts during development, but those aren't in the repository.
+2. Rate limits on login and messages.
+3. Browser tests in CI. The main guest and host journeys were checked with Playwright scripts during development, but those aren't in the repository.

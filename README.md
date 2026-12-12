@@ -24,13 +24,13 @@ cd backend; python -m venv .venv; .venv\Scripts\pip install -r requirements.txt;
 
 | Demo account | Email | What to try |
 |---|---|---|
-| Guest | `guest@staybnb.demo` | Upcoming, pending and past trips, a review to write, wishlists |
-| Host | `host@staybnb.demo` | Two requests to answer, a current guest, earnings, Superhost status |
+| Guest | `guest@staybnb.demo` | Upcoming, pending and past trips, a review to write, messages, wishlists |
+| Host | `host@staybnb.demo` | Two requests and a message to answer, a current guest, earnings, Superhost status |
 
 The login window has a button for each. The test card is `4242 4242 4242 4242`, with any future expiry, CVV and postcode.
 
 ```bash
-cd backend && .venv/bin/python -m pytest          # 65 tests
+cd backend && .venv/bin/python -m pytest          # 78 tests
 cd backend && .venv/bin/python -m app.seed.run --reset   # fresh demo data
 cd frontend && npx tsc --noEmit && npm run lint && npm run build
 ```
@@ -45,6 +45,9 @@ Interactive API docs are at <http://localhost:8000/docs>.
 - **Trips, wishlists, notifications:** including notes and view-only share links
 - **Hosting:** 14-step listing wizard with saved drafts, full editor, photo upload and reordering, calendar with blocking and custom prices, requests, reservations, earnings, Superhost progress
 - **Reviews:** two-way and hidden until both sides have written, or 14 days pass
+- **Messages:** one conversation per guest and listing, for both guests and hosts, with unread badges and new messages arriving within seconds
+- **Accounts:** Google, GitHub, or email and password through Supabase (optional), plus an editable profile and photo
+- **Dark mode**, remembered on each device
 - Responsive from phone to desktop, with loading, empty and error states
 
 ## Tech stack
@@ -54,7 +57,21 @@ Interactive API docs are at <http://localhost:8000/docs>.
 | Frontend | Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4, TanStack Query, Zustand, React Leaflet, date-fns |
 | Backend | Python, FastAPI, SQLAlchemy 2, Pydantic 2 |
 | Database | SQLite (foreign keys on, WAL mode) |
+| Sign-in and cloud photos | Supabase Auth and Storage (both optional) |
 | Tests | pytest |
+
+## Set up Supabase (optional)
+
+Without Supabase, the app runs in demo mode: an email address is enough to log in, and photos are stored on the API server's disk. With it, sign-in is real. SQLite stays the database either way.
+
+1. Create a project at [supabase.com](https://supabase.com) and copy its **URL** and **publishable key**.
+2. Under **Authentication → URL Configuration**, set the Site URL and add these redirect URLs, plus the same two for your live site:
+   `http://localhost:3000/auth/callback` and `http://localhost:3000/auth/reset`
+3. Under **Authentication → Providers**, turn on Google. It needs a client ID and secret from Google Cloud, whose allowed redirect address is `https://<project>.supabase.co/auth/v1/callback`. GitHub works the same way.
+4. Copy each `.env.example` and fill in the Supabase values: `backend/.env` and `frontend/.env.local`. Restart both. The two halves must be configured together.
+5. For cloud photos, create a **public** Storage bucket called `photos` and set `SUPABASE_SECRET_KEY` on the API only.
+
+Supabase's built-in email service is only meant for testing, so set up your own SMTP server before relying on confirmation or password reset emails. Keep **Confirm email** on: without it, someone could sign up with an address they don't own.
 
 ## Architecture
 
@@ -94,6 +111,10 @@ erDiagram
   users ||--o{ notifications : receives
   users ||--o{ reviews : writes
   users ||--o{ listing_reports : files
+  users ||--o{ conversations : "writes as guest"
+  listings ||--o{ conversations : "is about"
+  conversations ||--o{ messages : contains
+  users ||--o{ messages : sends
   listings ||--o{ listing_photos : has
   listings ||--o{ listing_rooms : has
   listings ||--o{ calendar_blocks : has
@@ -124,6 +145,8 @@ erDiagram
 | `payments` | Append-only mock ledger of authorisations, captures, voids and refunds |
 | `reviews` | Unique per booking and author role, six category scores, `status`, `window_closes_at` |
 | `wishlists`, `wishlist_items` | Lists with a `share_token`; a listing appears once per list |
+| `conversations` | Unique per listing and guest, with the last message each side has read |
+| `messages` | `conversation_id`, `sender_id`, `body`, `created_at` |
 | `notifications`, `listing_reports` | Booking updates, and reported listings |
 
 Money is stored as whole paise. Dates are plain dates, and timestamps are UTC. Indexes cover city and status, price, map position, and bookings by listing and dates.
@@ -134,20 +157,21 @@ Everything is under `/api/v1`. Errors always look like `{"error": {"code", "mess
 
 | Area | Endpoints |
 |---|---|
-| Account | `POST /auth/signup`, `/auth/login`, `/auth/logout` · `GET /me` · `POST /me/become-host` · `GET /notifications` · `POST /notifications/read` |
+| Account | `POST /auth/signup`, `/auth/login`, `/auth/supabase`, `/auth/logout` · `GET, PATCH /me` · `POST /me/avatar` · `POST /me/become-host` · `GET /notifications` · `POST /notifications/read` |
 | Browse | `GET /listings`, `/listings/count`, `/categories`, `/amenities`, `/places` |
 | Listing | `GET /listings/{id}`, `/availability`, `/price-quote`, `/reviews` · `POST /listings/{id}/report` |
 | Bookings | `POST /bookings` · `GET /bookings/me`, `/bookings/{code}`, `/bookings/{code}/cancel-preview` · `POST /bookings/{code}/cancel`, `/review` |
+| Messages | `GET, POST /conversations` · `GET /conversations/unread`, `/conversations/{id}` · `POST /conversations/{id}/messages`, `/read` · `POST /bookings/{code}/conversation` |
 | Wishlists | `GET, POST /wishlists` · `GET, PATCH, DELETE /wishlists/{id}` · `POST, PATCH, DELETE /wishlists/{id}/items/…` · `GET /wishlists/shared/{token}` |
 | Host listings | `GET, POST /host/listings` · `GET, PATCH, DELETE /host/listings/{id}` · `POST …/publish`, `…/unlist` · `GET, PUT …/calendar` · `POST /host/uploads` |
-| Host bookings | `GET /host/today`, `/host/bookings`, `/host/earnings`, `/host/superhost-progress` · `POST /host/bookings/{code}/accept`, `/decline`, `/cancel`, `/review` · `POST /host/reviews/{id}/reply` |
+| Host bookings | `GET /host/today`, `/host/bookings`, `/host/reviews`, `/host/earnings`, `/host/superhost-progress` · `POST /host/bookings/{code}/accept`, `/decline`, `/cancel`, `/review` · `POST /host/reviews/{id}/reply` |
 | Health | `GET /health` |
 
 ## What's mocked or left out
 
 - **Payments:** a card number is checked in the browser, and only its last four digits are sent. Nothing is charged.
-- **Login:** email only, with no password or verification. Google and Apple buttons are placeholders.
-- **Messages, Experiences, Services** and footer pages show "coming soon".
+- **Login:** real when Supabase is set up. Otherwise an email address is enough. The two demo accounts never need a password, so treat them as public.
+- **Experiences and Services** show "coming soon". They would each be a separate product.
 - **Currency** switches the display at a fixed rate. Bookings stay in rupees.
 - Listings, people and reviews are invented. Photos are from Unsplash, avatars are placeholders, and maps use OpenStreetMap.
 
@@ -158,5 +182,7 @@ Everything is under `/api/v1`. Errors always look like `{"error": {"code", "mess
 **API on Railway instead.** Set the root directory to `backend`, the start command to `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, and the variables `COOKIE_SECURE=true` and `FRONTEND_ORIGIN`. To keep data between deploys, attach a volume at `/data` and add `DATABASE_URL=sqlite:////data/staybnb.db` and `UPLOAD_DIR=/data/uploads`.
 
 **Site on Vercel.** Import the repository, set the root directory to `frontend`, and set `API_ORIGIN` to the API's address with no trailing slash. It's read at build time, so redeploy if it changes.
+
+**Supabase.** Add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to the API, and `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to Vercel. Add the live site's `/auth/callback` and `/auth/reset` addresses in Supabase.
 
 Render's free plan sleeps when idle, so the first visit can take about a minute. It also has no permanent disk, so the demo data resets on restart.
