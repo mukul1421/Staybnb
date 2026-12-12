@@ -69,7 +69,7 @@ Without Supabase, the app runs in demo mode: an email address is enough to log i
    `http://localhost:3000/auth/callback` and `http://localhost:3000/auth/reset`
 3. Under **Authentication → Providers**, turn on Google. It needs a client ID and secret from Google Cloud, whose allowed redirect address is `https://<project>.supabase.co/auth/v1/callback`. GitHub works the same way.
 4. Copy each `.env.example` and fill in the Supabase values: `backend/.env` and `frontend/.env.local`. Restart both. The two halves must be configured together.
-5. For cloud photos, create a **public** Storage bucket called `photos` and set `SUPABASE_SECRET_KEY` on the API only.
+5. For cloud photos, create a **public** Storage bucket called `photos` and set `SUPABASE_SECRET_KEY` on the API only. If the bucket has another name, set `SUPABASE_BUCKET` too.
 
 Supabase's built-in email service is only meant for testing, so set up your own SMTP server before relying on confirmation or password reset emails. Keep **Confirm email** on: without it, someone could sign up with an address they don't own.
 

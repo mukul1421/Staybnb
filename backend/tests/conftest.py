@@ -35,6 +35,7 @@ def supabase_off(monkeypatch) -> None:
     """Tests must not depend on the developer's own .env, or call a real project."""
     for name in ("supabase_url", "supabase_publishable_key", "supabase_secret_key"):
         monkeypatch.setattr(settings, name, "")
+    monkeypatch.setattr(settings, "supabase_bucket", "photos")
 
 
 @pytest.fixture

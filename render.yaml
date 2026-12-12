@@ -18,5 +18,7 @@ services:
         sync: false
       - key: SUPABASE_SECRET_KEY # only for cloud photos
         sync: false
+      - key: SUPABASE_BUCKET # the name of your public bucket
+        sync: false
       - key: FRONTEND_ORIGIN
         sync: false # set to the Vercel address
