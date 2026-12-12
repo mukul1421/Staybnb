@@ -7,6 +7,7 @@ BEGIN IMMEDIATE and hold the single write lock for check + insert.
 """
 from collections.abc import Iterator
 
+from fastapi import Request
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -40,8 +41,12 @@ engine = build_engine(settings.database_url)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 
-def get_db() -> Iterator[Session]:
+def get_db(request: Request) -> Iterator[Session]:
+    """One session per request. Anything but a GET takes the write lock up front,
+    because SQLite can't upgrade a read transaction once another writer commits."""
     with SessionLocal() as session:
+        if request.method != "GET":
+            session.connection(execution_options={"immediate": True})
         yield session
 
 
