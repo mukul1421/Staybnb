@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core import db as core_db
 from app.core.clock import local_today
+from app.core.config import settings
 from app.core.db import Base, build_engine
 from app.main import app
 from app.models import Listing, ListingPhoto, User
@@ -27,6 +28,13 @@ def make_listing(host: User, **changes) -> Listing:
     }
     photos = [ListingPhoto(url=f"https://example.com/{n}.jpg", position=n) for n in range(5)]
     return Listing(host=host, photos=photos, **(fields | changes))
+
+
+@pytest.fixture(autouse=True)
+def supabase_off(monkeypatch) -> None:
+    """Tests must not depend on the developer's own .env, or call a real project."""
+    for name in ("supabase_url", "supabase_publishable_key", "supabase_secret_key"):
+        monkeypatch.setattr(settings, name, "")
 
 
 @pytest.fixture
