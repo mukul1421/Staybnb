@@ -6,12 +6,10 @@ import type { ReactNode } from "react";
 import { CalendarIcon, ChatIcon, HomeIcon, MenuIcon, TripsIcon } from "@/components/icons";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { Logo } from "@/components/layout/Header";
-import { RequireLogin } from "@/components/layout/RequireLogin";
-import { Button } from "@/components/ui/Button";
-import { useSession, useUser } from "@/hooks/useAuth";
+import { Skeleton } from "@/components/ui/misc";
+import { useUser } from "@/hooks/useAuth";
 import { useUnread } from "@/hooks/useMessages";
-import { errorMessage } from "@/lib/api";
-import { useUi } from "@/stores/ui";
+import { HostLanding } from "./HostLanding";
 
 const TABS = [
   { label: "Today", href: "/hosting", Icon: TripsIcon },
@@ -23,9 +21,10 @@ const TABS = [
 
 export function HostShell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const { user } = useUser();
+  const { user, isLoading } = useUser();
   const unread = useUnread("host");
-  const tabs = (user?.is_host ? TABS : []).map((tab) => ({
+  if (!isLoading && !user?.is_host) return <HostLanding />;
+  const tabs = (user ? TABS : []).map((tab) => ({
     ...tab,
     label: tab.label === "Messages" && unread ? `Messages (${unread})` : tab.label,
     current: tab.href === "/hosting" ? path === tab.href : path.startsWith(tab.href),
@@ -50,9 +49,7 @@ export function HostShell({ children }: { children: ReactNode }) {
         <div className="col-start-3 flex justify-end"><AccountMenu mode="host" /></div>
       </header>
       <main className="mx-auto max-w-[1280px] px-6 py-10 max-md:pb-28">
-        <RequireLogin title="Hosting" message="Log in to manage your listings or start hosting.">
-          <HostGate>{children}</HostGate>
-        </RequireLogin>
+        {isLoading ? <Skeleton className="h-64" /> : children}
       </main>
       {tabs.length > 0 && (
         <nav aria-label="Hosting" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-hair bg-surface md:hidden">
@@ -69,43 +66,5 @@ export function HostShell({ children }: { children: ReactNode }) {
         </nav>
       )}
     </>
-  );
-}
-
-const STEPS = [
-  ["Tell us about your place", "Share some basic info, such as where it is and how many guests can stay."],
-  ["Make it stand out", "Add 5 or more photos plus a title and description."],
-  ["Finish up and publish", "Choose a starting price, check a few details, then publish your listing."],
-];
-
-/** Guests see an invitation to host instead of the dashboard. */
-function HostGate({ children }: { children: ReactNode }) {
-  const { user } = useUser();
-  const { becomeHost } = useSession();
-  const toast = useUi((state) => state.toast);
-  if (user?.is_host) return children;
-  return (
-    <div className="grid items-center gap-12 py-8 md:grid-cols-2">
-      <div>
-        <h1 className="mb-8 text-5xl leading-tight font-semibold">It&apos;s easy to get started on Staybnb</h1>
-        <Button
-          loading={becomeHost.isPending}
-          onClick={() => becomeHost.mutate(undefined, { onError: (error) => toast(errorMessage(error)) })}
-        >
-          Become a host
-        </Button>
-      </div>
-      <ol className="divide-y divide-line">
-        {STEPS.map(([title, text], n) => (
-          <li key={title} className="flex gap-5 py-6 text-lg">
-            <span className="font-semibold">{n + 1}</span>
-            <div>
-              <h2 className="font-semibold">{title}</h2>
-              <p className="text-muted">{text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
   );
 }

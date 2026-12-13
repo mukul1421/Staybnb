@@ -58,6 +58,8 @@ Interactive API docs are at <http://localhost:8000/docs>.
 - **Reviews:** two-way and hidden until both sides have written, or 14 days pass
 - **Messages:** one conversation per guest and listing, for both guests and hosts, with unread badges and new messages arriving within seconds
 - **Accounts:** Google, GitHub, or email and password through Supabase (optional), plus an editable profile and photo
+- **Airbnb-style motion:** the search bar shrinks into a pill on scroll, its highlight slides between fields, and sections rise into view. Devices set to reduce motion skip it.
+- **Host landing page** with an earnings estimate based on real listing prices
 - **Dark mode**, remembered on each device
 - Responsive from phone to desktop, with loading, empty and error states
 

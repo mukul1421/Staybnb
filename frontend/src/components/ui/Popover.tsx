@@ -37,7 +37,7 @@ export function Popover({ onClose, children, className = "" }: PopoverProps) {
   }, []);
 
   return (
-    <div ref={ref} className={`absolute z-40 animate-fade rounded-3xl bg-surface shadow-pop ${className}`}>
+    <div ref={ref} className={`absolute z-40 origin-top animate-pop rounded-3xl bg-surface shadow-pop ${className}`}>
       {children}
     </div>
   );

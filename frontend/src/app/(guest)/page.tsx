@@ -1,3 +1,4 @@
+import { Inspiration } from "@/components/home/Inspiration";
 import { ListingRow } from "@/components/home/ListingRow";
 
 const ROWS = [
@@ -16,6 +17,7 @@ export default function HomePage() {
     <main className="mx-auto max-w-[1760px] px-6 pb-8 lg:px-20">
       <h1 className="sr-only">Find a place to stay</h1>
       {ROWS.map((row) => <ListingRow key={row.location} {...row} />)}
+      <Inspiration />
     </main>
   );
 }

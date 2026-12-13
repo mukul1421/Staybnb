@@ -101,6 +101,12 @@ Search reads ratings constantly, but they only change when a review is published
 
 Components use named colours such as `bg-surface` and `text-ink`, which are CSS variables. `data-theme="dark"` on `<html>` swaps their values, so components don't need dark versions of their classes. A tiny script in `<head>` applies the saved theme before the first paint, which avoids a white flash. Map tiles are light images, so a CSS filter darkens them.
 
+## How does the header animate?
+
+The large search bar and the small pill are both on the page. Scrolling past 30px swaps a set of classes, and CSS transitions do the rest: each one fades while it moves and scales towards the other's position, so they look like one object changing size. The hidden one is `invisible`, so keyboards and screen readers skip it. The header sits above a spacer of fixed height, so shrinking it never makes the page jump.
+
+Sections that rise as you scroll use CSS view timelines, with no JavaScript. Browsers that don't support them show the content normally.
+
 ## Uploads
 
 The server checks the first bytes of the file, not its name, allows JPG, PNG and WebP up to 5 MB, and picks a random filename. This blocks disguised files and path tricks. They go to a Supabase Storage bucket when its secret key is set, otherwise to local disk. The key stays on the server.

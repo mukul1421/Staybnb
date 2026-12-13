@@ -10,7 +10,8 @@ import { EMPTY_SEARCH, searchHref, type StaySearch } from "@/lib/search";
 import { GuestSteppers } from "./GuestSteppers";
 import { WherePanel } from "./WherePanel";
 
-type Panel = "where" | "when" | "who";
+const PANELS = ["where", "when", "who"] as const;
+type Panel = (typeof PANELS)[number];
 
 const FLEX_OPTIONS = [0, 1, 2, 3, 7, 14];
 
@@ -50,7 +51,7 @@ export function SearchBar({ initial, initialPanel = null, onSearch }: SearchBarP
 
   const segment = (name: Panel) =>
     `group relative flex h-full items-center rounded-full text-left transition ${
-      panel === name ? "bg-surface shadow-pill" : panel ? "hover:bg-line" : "hover:bg-hair"
+      panel === name ? "" : panel ? "hover:bg-line" : "hover:bg-hair"
     } ${name !== "where" && !panel ? "before:absolute before:left-0 before:h-8 before:w-px before:bg-line hover:before:hidden" : ""}`;
 
   const clearButton = (label: string, onClear: () => void) => (
@@ -65,6 +66,9 @@ export function SearchBar({ initial, initialPanel = null, onSearch }: SearchBarP
       onSubmit={(event) => { event.preventDefault(); submit(); }}
       className={`relative mx-auto grid h-[66px] w-full max-w-[850px] grid-cols-[1.1fr_1.1fr_1.1fr] rounded-full border border-line shadow-pill transition-colors ${panel ? "bg-hair" : "bg-surface"}`}
     >
+      {/* The white highlight slides between the three equal parts. */}
+      <div aria-hidden="true" className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-surface shadow-pill transition duration-300 ease-glide"
+        style={{ transform: `translateX(${100 * PANELS.indexOf(panel ?? "where")}%)`, opacity: panel ? 1 : 0 }} />
       <div className={segment("where")}>
         <label className="block h-full w-full cursor-pointer px-8 py-3.5">
           <span className="block text-xs font-medium">Where</span>
@@ -164,7 +168,7 @@ export function MobileSearch({ initial, onClose }: { initial: StaySearch; onClos
         </button>
       </div>
       <div className="flex-1 space-y-3 overflow-y-auto px-4 pb-4">
-        {(["where", "when", "who"] as const).map((name) =>
+        {PANELS.map((name) =>
           panel === name ? (
             <section key={name} className="rounded-3xl bg-surface p-6 shadow-card">
               <h2 className="mb-4 text-2xl font-semibold">{titles[name]}</h2>

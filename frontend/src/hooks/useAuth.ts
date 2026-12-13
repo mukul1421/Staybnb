@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useCallback } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import { finishSignIn } from "@/lib/supabase";
 import type { User } from "@/lib/types";
 import { useUi } from "@/stores/ui";
@@ -57,4 +58,24 @@ export function useAuthGate() {
     },
     [user, openLogin],
   );
+}
+
+/** "Get started" for new hosts: log in if needed, become a host, open the wizard. */
+export function useStartHosting() {
+  const client = useQueryClient();
+  const router = useRouter();
+  const gate = useAuthGate();
+  const { becomeHost } = useSession();
+  const toast = useUi((state) => state.toast);
+  const begin = async () => {
+    // Someone who just logged in may already host; they see their dashboard.
+    if (client.getQueryData<User | null>(ME)?.is_host) return;
+    try {
+      await becomeHost.mutateAsync();
+      router.push("/hosting/create");
+    } catch (error) {
+      toast(errorMessage(error));
+    }
+  };
+  return { start: () => gate(() => void begin(), "Log in or sign up to host"), isStarting: becomeHost.isPending };
 }

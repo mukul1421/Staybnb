@@ -21,6 +21,8 @@ interface ResultsMapProps {
   search: StaySearch;
   followMap: boolean;
   onMove: (bounds: Bounds) => void;
+  /** Off inside long pages, where the wheel should scroll the page. */
+  wheelZoom?: boolean;
 }
 
 function priceIcon(label: string, active: boolean): L.DivIcon {
@@ -59,10 +61,10 @@ function WatchMoves({ onMove }: { onMove: (bounds: Bounds) => void }) {
   return null;
 }
 
-export default function ResultsMap({ listings, activeId, search, followMap, onMove }: ResultsMapProps) {
+export default function ResultsMap({ listings, activeId, search, followMap, onMove, wheelZoom = true }: ResultsMapProps) {
   const money = useMoney();
   return (
-    <MapContainer center={[20, 78]} zoom={5} className="isolate size-full" zoomControl>
+    <MapContainer center={[20, 78]} zoom={5} className="isolate size-full" zoomControl scrollWheelZoom={wheelZoom}>
       <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
       <FitResults listings={listings} enabled={!followMap} />
       {followMap && <WatchMoves onMove={onMove} />}
