@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core import db as core_db
+from app.core import limits
 from app.core.clock import local_today
 from app.core.config import settings
 from app.core.db import Base, build_engine
@@ -36,6 +37,12 @@ def supabase_off(monkeypatch) -> None:
     for name in ("supabase_url", "supabase_publishable_key", "supabase_secret_key"):
         monkeypatch.setattr(settings, name, "")
     monkeypatch.setattr(settings, "supabase_bucket", "photos")
+
+
+@pytest.fixture(autouse=True)
+def fresh_limits() -> None:
+    limits.sign_ins.reset()
+    limits.messages.reset()
 
 
 @pytest.fixture

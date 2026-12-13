@@ -39,6 +39,9 @@ Where the brief was silent or contradicted itself, these are the choices I made.
 - Guest favourite needs 10+ reviews, a rating of at least 4.9, and at least 4.8 in each category.
 - Superhost is judged over the last year: rating 4.8+, response rate 90%+, 10 stays (or 100 nights over 3 stays), and under 1% cancellations.
 
+- Response rate is the share of booking requests from the last year that the host accepted or declined before they expired. Withdrawn and open requests don't count. Hosts with no requests show no rate, and it doesn't hold them back from Superhost.
+- Hosts can read reviews of a guest only if that guest has booked with them.
+
 ## Search
 
 - Flexible dates mean ± a few days around exact dates. Searching by month isn't built.

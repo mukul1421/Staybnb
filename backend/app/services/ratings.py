@@ -1,7 +1,7 @@
 """Keeps the cached rating fields and badges in line with published reviews."""
 from datetime import timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import utcnow
@@ -37,6 +37,27 @@ def refresh_listing(db: Session, listing: Listing) -> None:
     )
 
 
+def response_rate(db: Session, host: User) -> int | None:
+    """Share of the past year's booking requests answered in time, as a percentage.
+
+    Requests expire after 24 hours, so "expired" means the host never answered.
+    Open requests and ones the guest withdrew don't count either way.
+    """
+    answered, missed = db.execute(
+        select(
+            func.count().filter(or_(Booking.confirmed_at.is_not(None), Booking.status == "declined")),
+            func.count().filter(Booking.status == "expired"),
+        )
+        .join(Listing)
+        .where(
+            Listing.host_id == host.id, Booking.instant.is_(False),
+            Booking.created_at >= utcnow() - timedelta(days=365),
+        )
+    ).one()
+    total = answered + missed
+    return answered * 100 // total if total else None
+
+
 def host_stats(db: Session, host: User) -> HostStats:
     """Figures from the past year, as used by the Superhost rules."""
     since = utcnow().date() - timedelta(days=365)
@@ -57,7 +78,7 @@ def host_stats(db: Session, host: User) -> HostStats:
         completed_stays=len(completed),
         nights_hosted=sum((b.check_out - b.check_in).days for b in completed),
         rating=round(rating, 2) if rating is not None else None,
-        response_rate=host.response_rate,
+        response_rate=response_rate(db, host),
         cancellation_rate=cancelled / accepted if accepted else 0.0,
     )
 

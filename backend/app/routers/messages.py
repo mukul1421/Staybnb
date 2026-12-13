@@ -1,9 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.core.errors import not_found
 from app.models import Conversation, Message
 from app.repositories import listings as listing_repo
-from app.routers.deps import CurrentUser, Db
+from app.routers.deps import CurrentUser, Db, limit_messages
 from app.schemas.message import (
     ConversationOut, ConversationRef, MessageIn, MessageOut, Role, StartConversationIn,
     ThreadOut, UnreadOut,
@@ -11,6 +11,7 @@ from app.schemas.message import (
 from app.services import bookings, messages
 
 router = APIRouter(tags=["messages"])
+LIMITED = [Depends(limit_messages)]
 
 
 @router.get("/conversations")
@@ -23,7 +24,7 @@ def unread_counts(db: Db, user: CurrentUser) -> UnreadOut:
     return messages.unread(db, user)
 
 
-@router.post("/conversations", status_code=201)
+@router.post("/conversations", status_code=201, dependencies=LIMITED)
 def start_conversation(data: StartConversationIn, db: Db, user: CurrentUser) -> ConversationRef:
     listing = listing_repo.get(db, data.listing_id)
     if listing is None or listing.status != "listed":
@@ -48,7 +49,8 @@ def read_conversation(conversation_id: int, db: Db, user: CurrentUser) -> Thread
 
 
 @router.post(
-    "/conversations/{conversation_id}/messages", response_model=MessageOut, status_code=201
+    "/conversations/{conversation_id}/messages", response_model=MessageOut, status_code=201,
+    dependencies=LIMITED,
 )
 def send_message(conversation_id: int, data: MessageIn, db: Db, user: CurrentUser) -> Message:
     conversation: Conversation = messages.get_for(db, conversation_id, user)

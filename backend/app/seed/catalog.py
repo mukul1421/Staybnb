@@ -48,28 +48,35 @@ class Host(NamedTuple):
     email: str
     years: int
     quality: str  # drives review scores: "top", "good" or "mixed"
-    response_rate: int
     languages: list[str]
     bio: str
 
 
 HOSTS = [
-    Host("Priya Sharma", "host@staybnb.demo", 6, "top", 100, ["English", "Hindi"],
+    Host("Priya Sharma", "host@staybnb.demo", 6, "top", ["English", "Hindi"],
          "Architect turned host. I restore old homes and love sharing the stories behind them."),
-    Host("Arjun Mehta", "arjun@staybnb.demo", 5, "top", 98, ["English", "Hindi"],
+    Host("Arjun Mehta", "arjun@staybnb.demo", 5, "top", ["English", "Hindi"],
          "Mountain person, coffee roaster, and the guy who knows which trail to take at sunrise."),
-    Host("Sofia Almeida", "sofia@staybnb.demo", 4, "top", 99, ["English", "Portuguese"],
+    Host("Sofia Almeida", "sofia@staybnb.demo", 4, "top", ["English", "Portuguese"],
          "I grew up between Lisbon and Goa, and my homes have a little of both."),
-    Host("Rohan Iyer", "rohan@staybnb.demo", 3, "good", 94, ["English", "Tamil"],
+    Host("Rohan Iyer", "rohan@staybnb.demo", 3, "good", ["English", "Tamil"],
          "Product designer who hosts on the side. Fast wifi is a promise."),
-    Host("Camille Laurent", "camille@staybnb.demo", 7, "good", 92, ["English", "French"],
+    Host("Camille Laurent", "camille@staybnb.demo", 7, "good", ["English", "French"],
          "Former bookseller. Every apartment of mine comes with a good reading chair."),
-    Host("Kenji Watanabe", "kenji@staybnb.demo", 4, "good", 96, ["English", "Japanese"],
+    Host("Kenji Watanabe", "kenji@staybnb.demo", 4, "good", ["English", "Japanese"],
          "I run small, quiet stays and keep a list of noodle shops for every guest."),
-    Host("Meera Kapoor", "meera@staybnb.demo", 2, "mixed", 85, ["English", "Hindi"],
+    Host("Meera Kapoor", "meera@staybnb.demo", 2, "mixed", ["English", "Hindi"],
          "Family-run homes where breakfast is always a little too much."),
-    Host("Dev Malhotra", "dev@staybnb.demo", 0, "new", 100, ["English", "Hindi"],
+    Host("Dev Malhotra", "dev@staybnb.demo", 0, "new", ["English", "Hindi"],
          "Just getting started as a host and excited to welcome my first guests."),
+]
+
+# What hosts write about guests.
+HOST_REVIEWS = [
+    "A lovely guest. Left the place spotless and was easy to reach.",
+    "Friendly, on time and respectful of the house rules. Welcome back any time.",
+    "Great communication from start to finish. I'd happily host them again.",
+    "Quiet, tidy and considerate. Everything a host could ask for.",
 ]
 
 GUESTS = [

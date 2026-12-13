@@ -43,6 +43,16 @@ Hosts change prices and policies. A receipt must show what the guest agreed to, 
 
 Money is in whole paise because decimals like 0.1 aren't exact in floating point.
 
+## What if the price changes during checkout?
+
+The browser sends the total it showed. The API prices the stay again under the lock, and if the two differ it books nothing and answers `409 price_changed`. The page then loads the new total and the guest decides. The browser's number is only compared, never used as the price.
+
+## How are repeated requests limited?
+
+`core/limits.py` remembers the times of each person's recent actions and refuses the 31st within a minute with a `429`. Sign-ins are counted by address and messages by user. The check for sign-ins runs before the database is touched.
+
+The counts live in memory, so they reset on restart and only work with one server, which SQLite requires anyway. With more servers I'd keep them in Redis. The address comes from a header the proxy sets, which a determined attacker could fake. Passwords are checked by Supabase, which has its own limits.
+
 ## How does login work?
 
 Logging in creates a random token. The browser gets it in an `httpOnly` cookie, which JavaScript can't read. The database only stores its SHA-256 hash, so a leaked database can't be used to log in. Logging out deletes the row, which a JWT couldn't do as simply.
@@ -86,6 +96,8 @@ Order comes from a score of rating, popularity, guest favourite status and price
 
 Search reads ratings constantly, but they only change when a review is published. They're recalculated then, so search doesn't have to average every review.
 
+A host's response rate isn't stored, because only one host is shown at a time. It's counted from their bookings when needed. The old `users.response_rate` column is unused, and is the kind of thing migrations would let me drop.
+
 ## Frontend choices
 
 - **Search lives in the URL.** Refresh, Back and shared links all work, and there's no second copy to keep in step.
@@ -114,5 +126,4 @@ The server checks the first bytes of the file, not its name, allows JPG, PNG and
 ## What I'd do next
 
 1. PostgreSQL with an exclusion constraint, and Alembic migrations. Tables are currently made by `create_all`, which can't change an existing one.
-2. Rate limits on login and messages.
-3. Browser tests in CI. The main guest and host journeys were checked with Playwright scripts during development, but those aren't in the repository.
+2. Browser tests in CI. The main guest and host journeys were checked with Playwright scripts during development, but those aren't in the repository.

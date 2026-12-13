@@ -44,7 +44,7 @@ def host_card(db: Session, host: User) -> HostOut:
     return HostOut(
         id=host.id, name=host.name, avatar_url=host.avatar_url, bio=host.bio,
         languages=host.languages, is_superhost=host.is_superhost,
-        years_hosting=(utcnow() - since).days // 365, response_rate=host.response_rate,
+        years_hosting=(utcnow() - since).days // 365, response_rate=ratings.response_rate(db, host),
         review_count=total,
         rating=round(average, 2) if total >= MIN_REVIEWS_FOR_RATING else None,
     )

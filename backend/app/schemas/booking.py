@@ -19,6 +19,8 @@ class BookingIn(BaseModel):
     pets: int = Field(0, ge=0, le=5)
     card_last4: str = Field(pattern=r"^\d{4}$")
     message: str = Field("", max_length=1000)
+    # The total the guest was shown. If it's out of date, nothing is booked.
+    expected_total: int | None = None
 
 
 class BookingOut(BaseModel):
@@ -82,6 +84,20 @@ class ReviewIn(BaseModel):
 class HostReviewIn(BaseModel):
     overall: int = Score
     body: str = Field(min_length=10, max_length=2000)
+
+
+class GuestReviewOut(BaseModel):
+    id: int
+    host_name: str
+    host_avatar: str | None
+    overall: int
+    body: str
+    published_at: datetime
+
+
+class GuestReviewsOut(BaseModel):
+    rating: float | None
+    items: list[GuestReviewOut]
 
 
 class DeclineIn(BaseModel):

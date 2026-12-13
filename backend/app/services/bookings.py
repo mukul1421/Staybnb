@@ -160,6 +160,10 @@ def create(db: Session, guest: User, data: BookingIn) -> Booking:
         raise (conflict if error.message == DATES_TAKEN else invalid)(error.code, error.message)
 
     price = stays.quote_stay(listing, data.check_in, data.check_out, guests, data.pets)
+    if data.expected_total is not None and data.expected_total != price.total:
+        raise conflict(
+            "price_changed", "The price just changed. Check the new total, then confirm again."
+        )
     booking = Booking(
         confirmation_code="SB" + "".join(secrets.choice(CODE_ALPHABET) for _ in range(8)),
         listing=listing, guest_id=guest_id, check_in=data.check_in, check_out=data.check_out,

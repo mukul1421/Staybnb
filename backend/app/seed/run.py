@@ -56,6 +56,7 @@ class Seeder:
             self.add_future_stays(listing)
         self.add_demo_bookings()
         self.db.flush()
+        self.add_host_reviews()
         self.add_conversations()
         self.add_wishlist()
         self.db.flush()
@@ -87,7 +88,6 @@ class Seeder:
                     name=host.name, email=host.email, bio=host.bio, languages=host.languages,
                     avatar_url=f"https://i.pravatar.cc/200?u=staybnb-host-{number}",
                     is_host=True, host_since=since, created_at=since,
-                    response_rate=host.response_rate,
                 )
             )
         for number, name in enumerate(catalog.GUESTS):
@@ -307,6 +307,23 @@ class Seeder:
                 window_closes_at=datetime.combine(booking.check_out, time()) + REVIEW_WINDOW,
             )
         )
+
+    def add_host_reviews(self) -> None:
+        """Every third reviewed stay has the host's side too, and so do the demo guest's."""
+        reviews = self.db.scalars(select(Review).order_by(Review.id)).all()
+        for number, review in enumerate(reviews):
+            if number % 3 and review.author_id != self.guests[0].id:
+                continue
+            self.db.add(
+                Review(
+                    booking=review.booking, listing_id=review.listing_id,
+                    author_id=review.booking.listing.host_id, author_role="host",
+                    overall=4 if number % 5 == 1 else 5,
+                    body=catalog.HOST_REVIEWS[number % len(catalog.HOST_REVIEWS)],
+                    status="published", published_at=review.published_at,
+                    created_at=review.created_at, window_closes_at=review.window_closes_at,
+                )
+            )
 
     def add_future_stays(self, listing: Listing) -> None:
         """A couple of confirmed stays plus the odd host block and price change."""

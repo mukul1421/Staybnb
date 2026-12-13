@@ -262,8 +262,9 @@ export function MeetHost({ listing }: SectionProps) {
           {host.languages.length > 0 && <p>Speaks {host.languages.join(" and ")}</p>}
           <div>
             <h3 className="font-semibold">Host details</h3>
-            <p>Response rate: {host.response_rate}%</p>
-            <p>Responds within {host.response_rate >= 95 ? "an hour" : "a few hours"}</p>
+            {host.response_rate === null
+              ? <p>No booking requests yet</p>
+              : <p>Answers {host.response_rate}% of booking requests within 24 hours</p>}
           </div>
           <ContactHost listing={listing} />
           <p className="border-t border-line pt-4 text-xs text-muted">

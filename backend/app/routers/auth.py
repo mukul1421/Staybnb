@@ -1,15 +1,19 @@
-from fastapi import APIRouter, Response, UploadFile
+from fastapi import APIRouter, Depends, Response, UploadFile
 from sqlalchemy import select
 
 from app.core.clock import utcnow
 from app.core.config import settings
 from app.core.db import begin_immediate
 from app.models import Notification, User
-from app.routers.deps import SESSION_COOKIE, CurrentUser, Db, OptionalUser, SessionToken
+from app.routers.deps import (
+    SESSION_COOKIE, CurrentUser, Db, OptionalUser, SessionToken, limit_sign_ins,
+)
+from app.schemas.booking import GuestReviewsOut
 from app.schemas.user import LoginIn, NotificationOut, ProfileIn, SignupIn, SupabaseLoginIn, UserOut
-from app.services import auth, supabase, uploads
+from app.services import auth, guest_reviews, supabase, uploads
 
 router = APIRouter(tags=["auth"])
+LIMITED = [Depends(limit_sign_ins)]
 
 
 def start_session(response: Response, db: Db, user: User) -> User:
@@ -20,17 +24,17 @@ def start_session(response: Response, db: Db, user: User) -> User:
     return user
 
 
-@router.post("/auth/login", response_model=UserOut)
+@router.post("/auth/login", response_model=UserOut, dependencies=LIMITED)
 def login(data: LoginIn, response: Response, db: Db) -> User:
     return start_session(response, db, auth.find_user(db, data.email))
 
 
-@router.post("/auth/signup", response_model=UserOut, status_code=201)
+@router.post("/auth/signup", response_model=UserOut, status_code=201, dependencies=LIMITED)
 def signup(data: SignupIn, response: Response, db: Db) -> User:
     return start_session(response, db, auth.sign_up(db, data.email, data.name))
 
 
-@router.post("/auth/supabase", response_model=UserOut)
+@router.post("/auth/supabase", response_model=UserOut, dependencies=LIMITED)
 def login_with_supabase(data: SupabaseLoginIn, response: Response, db: Db) -> User:
     """Swaps a Supabase sign-in for our own session cookie."""
     db.commit()  # don't hold the write lock while we wait for Supabase
@@ -73,6 +77,11 @@ def update_avatar(file: UploadFile, user: CurrentUser, db: Db) -> User:
 def become_host(user: CurrentUser, db: Db) -> User:
     auth.become_host(db, user)
     return user
+
+
+@router.get("/me/reviews")
+def reviews_about_me(user: CurrentUser, db: Db) -> GuestReviewsOut:
+    return guest_reviews.about(db, user.id)
 
 
 @router.get("/notifications", response_model=list[NotificationOut])

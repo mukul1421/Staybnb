@@ -2,7 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
 from app.core.clock import utcnow
-from app.models import Booking, Listing
+from app.models import Booking, Listing, Review
 from tests.conftest import booking_body, in_days
 
 
@@ -137,3 +137,67 @@ def test_review_window_closes_after_14_days(login, db):
     db.query(Booking).update({"check_in": in_days(-20), "check_out": in_days(-16)})
     db.commit()
     assert not guest.get(f"bookings/{code}").json()["can_review"]
+
+
+def test_changed_price_must_be_confirmed_again(login, db):
+    guest = login("guest")
+    seen = guest.post("bookings", json=booking_body(start=30)).json()["price"]["total"]
+    db.get(Listing, 1).base_price += 10_000
+    db.commit()
+    body = booking_body(expected_total=seen)
+    refused = guest.post("bookings", json=body)
+    assert (refused.status_code, refused.json()["error"]["code"]) == (409, "price_changed")
+    assert in_days(10).isoformat() not in busy_starts(guest)
+
+    dates = {key: body[key] for key in ("check_in", "check_out", "adults")}
+    quote = guest.get("listings/1/price-quote", params={
+        "checkin": dates["check_in"], "checkout": dates["check_out"], "adults": dates["adults"],
+    }).json()["price"]["total"]
+    assert guest.post("bookings", json=body | {"expected_total": quote}).status_code == 201
+
+
+def test_response_rate_counts_answers_and_ignores_withdrawals(login, db):
+    guest, host = login("guest"), login("host")
+
+    def rate():
+        return guest.get("listings/2").json()["host"]["response_rate"]
+
+    def request(start):
+        return guest.post("bookings", json=booking_body(2, start=start)).json()["confirmation_code"]
+
+    guest.post("bookings", json=booking_body(1))  # Instant Book needs no answer
+    assert rate() is None
+    accepted, declined, withdrawn, missed = (request(start) for start in (10, 20, 30, 40))
+    assert rate() is None  # nothing answered or missed yet
+    host.post(f"host/bookings/{accepted}/accept")
+    host.post(f"host/bookings/{declined}/decline", json={"reason": ""})
+    guest.post(f"bookings/{withdrawn}/cancel")
+    assert rate() == 100
+    db.query(Booking).filter_by(confirmation_code=missed).update(
+        {"expires_at": utcnow() - timedelta(minutes=1)}
+    )
+    db.commit()
+    guest.get("bookings/me")  # expires it
+    assert rate() == 66
+
+
+def test_host_reviews_show_to_the_guest_and_their_hosts_only(login, db):
+    guest, host = login("guest"), login("host")
+    code = guest.post("bookings", json=booking_body()).json()["confirmation_code"]
+    db.query(Booking).update({"check_in": in_days(-5), "check_out": in_days(-2)})
+    db.commit()
+    guest.get("bookings/me")
+    host.post(f"host/bookings/{code}/review", json={"overall": 4, "body": "Great guest, very tidy."})
+    assert guest.get("me/reviews").json() == {"rating": None, "items": []}  # still hidden
+
+    db.query(Review).update({"window_closes_at": utcnow() - timedelta(minutes=1)})
+    db.commit()
+    guest.get("bookings/me")  # publishes it
+    mine = guest.get("me/reviews").json()
+    assert mine["rating"] == 4 and mine["items"][0]["body"] == "Great guest, very tidy."
+    assert host.get(f"host/bookings/{code}/guest-reviews").json() == mine
+
+    other = login("other")
+    assert other.get("me/reviews").json()["items"] == []
+    other.post("me/become-host")
+    assert other.get(f"host/bookings/{code}/guest-reviews").status_code == 403

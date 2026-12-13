@@ -10,7 +10,7 @@ class HostStats:
     completed_stays: int
     nights_hosted: int
     rating: float | None
-    response_rate: int
+    response_rate: int | None  # None if there were no requests to answer
     cancellation_rate: float  # 0.01 means 1%
 
 
@@ -19,7 +19,7 @@ def superhost_criteria(stats: HostStats) -> dict[str, bool]:
     return {
         "stays": stats.completed_stays >= 10 or long_stays,
         "rating": stats.rating is not None and stats.rating >= 4.8,
-        "response_rate": stats.response_rate >= 90,
+        "response_rate": stats.response_rate is None or stats.response_rate >= 90,
         "cancellation_rate": stats.cancellation_rate < 0.01,
     }
 

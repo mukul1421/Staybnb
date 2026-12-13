@@ -9,12 +9,12 @@ from app.core.errors import not_found
 from app.models import Booking, Listing, Review
 from app.repositories import listings as listing_repo
 from app.routers.deps import CurrentHost, Db
-from app.schemas.booking import BookingOut, DeclineIn, HostReviewIn, ReplyIn
+from app.schemas.booking import BookingOut, DeclineIn, GuestReviewsOut, HostReviewIn, ReplyIn
 from app.schemas.host import (
     CalendarDay, CalendarEdit, EarningsOut, HostListingOut, HostReviewListItem, ListingPatch,
     SuperhostProgress, TodayOut, UploadOut,
 )
-from app.services import bookings, hosting, ratings, uploads
+from app.services import bookings, guest_reviews, hosting, ratings, uploads
 
 router = APIRouter(prefix="/host", tags=["host"])
 
@@ -126,6 +126,12 @@ def review_guest(code: str, data: HostReviewIn, db: Db, host: CurrentHost) -> No
     bookings.add_review(db, bookings.get_for_host(db, code, host), host, "host", data)
 
 
+@router.get("/bookings/{code}/guest-reviews")
+def reviews_of_guest(code: str, db: Db, host: CurrentHost) -> GuestReviewsOut:
+    """Only for guests who have booked with this host."""
+    return guest_reviews.about(db, bookings.get_for_host(db, code, host).guest_id)
+
+
 @router.get("/reviews")
 def my_reviews(db: Db, host: CurrentHost) -> list[HostReviewListItem]:
     """Published guest reviews across the host's listings, newest first."""
@@ -153,7 +159,7 @@ def reply_to_review(review_id: int, data: ReplyIn, db: Db, host: CurrentHost) ->
     review = db.scalar(
         select(Review)
         .join(Listing)
-        .where(Review.id == review_id, Listing.host_id == host.id, Review.status == "published")
+        .where(Review.id == review_id, Listing.host_id == host.id, *ratings.PUBLISHED_GUEST_REVIEW)
     )
     if review is None:
         raise not_found("Review")

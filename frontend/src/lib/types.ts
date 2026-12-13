@@ -125,7 +125,7 @@ export interface ListingDetailData extends ListingCardData {
     languages: string[];
     is_superhost: boolean;
     years_hosting: number;
-    response_rate: number;
+    response_rate: number | null;
     review_count: number;
     rating: number | null;
   };
@@ -149,6 +149,18 @@ export interface Review {
   host_reply: string | null;
   nights: number;
   published_at: string;
+}
+
+export interface GuestReviewsData {
+  rating: number | null;
+  items: {
+    id: number;
+    host_name: string;
+    host_avatar: string | null;
+    overall: number;
+    body: string;
+    published_at: string;
+  }[];
 }
 
 export type BookingStatus =

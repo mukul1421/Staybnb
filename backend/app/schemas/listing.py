@@ -161,7 +161,7 @@ class HostOut(BaseModel):
     languages: list[str]
     is_superhost: bool
     years_hosting: int
-    response_rate: int
+    response_rate: int | None  # None until someone sends a request
     review_count: int
     rating: float | None
 

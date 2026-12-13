@@ -43,7 +43,7 @@ cd backend; python -m venv .venv; .venv\Scripts\pip install -r requirements.txt;
 The same demo accounts work locally. Their emails are `guest@staybnb.demo` and `host@staybnb.demo`.
 
 ```bash
-cd backend && .venv/bin/python -m pytest          # 78 tests
+cd backend && .venv/bin/python -m pytest          # 83 tests
 cd backend && .venv/bin/python -m app.seed.run --reset   # fresh demo data
 cd frontend && npx tsc --noEmit && npm run lint && npm run build
 ```
@@ -57,7 +57,7 @@ Interactive API docs are at <http://localhost:8000/docs>.
 - **Booking:** Instant Book or request to book, checkout with mock card, confirmation, receipt, cancellation with the exact refund shown first
 - **Trips, wishlists, notifications:** including notes and view-only share links
 - **Hosting:** 14-step listing wizard with saved drafts, full editor, photo upload and reordering, calendar with blocking and custom prices, requests, reservations, earnings, Superhost progress
-- **Reviews:** two-way and hidden until both sides have written, or 14 days pass
+- **Reviews:** two-way and hidden until both sides have written, or 14 days pass. Guests see what hosts said about them, and hosts can check it before accepting a request
 - **Messages:** one conversation per guest and listing, for both guests and hosts, with unread badges and new messages arriving within seconds
 - **Accounts:** Google, GitHub, or email and password through Supabase (optional), plus an editable profile and photo
 - **Airbnb-style motion:** the search bar shrinks into a pill on scroll, its highlight slides between fields, and sections rise into view. Devices set to reduce motion skip it.
@@ -149,7 +149,7 @@ erDiagram
 
 | Table | Purpose and key columns |
 |---|---|
-| `users` | Guests and hosts: `email` (unique), `is_host`, `response_rate`, `is_superhost` |
+| `users` | Guests and hosts: `email` (unique), `is_host`, `is_superhost` |
 | `sessions` | `token_hash` (primary key), `user_id`, `expires_at` |
 | `listings` | Location, capacity, prices, stay rules, `status` (draft, listed, unlisted), cached `rating` and `is_guest_favorite`, `deleted_at` |
 | `listing_photos`, `listing_rooms` | Ordered photos (position 0 is the cover), and beds per room |
@@ -172,14 +172,14 @@ Everything is under `/api/v1`. Errors always look like `{"error": {"code", "mess
 
 | Area | Endpoints |
 |---|---|
-| Account | `POST /auth/signup`, `/auth/login`, `/auth/supabase`, `/auth/logout` · `GET, PATCH /me` · `POST /me/avatar` · `POST /me/become-host` · `GET /notifications` · `POST /notifications/read` |
+| Account | `POST /auth/signup`, `/auth/login`, `/auth/supabase`, `/auth/logout` · `GET, PATCH /me` · `GET /me/reviews` · `POST /me/avatar` · `POST /me/become-host` · `GET /notifications` · `POST /notifications/read` |
 | Browse | `GET /listings`, `/listings/count`, `/categories`, `/amenities`, `/places` |
 | Listing | `GET /listings/{id}`, `/availability`, `/price-quote`, `/reviews` · `POST /listings/{id}/report` |
 | Bookings | `POST /bookings` · `GET /bookings/me`, `/bookings/{code}`, `/bookings/{code}/cancel-preview` · `POST /bookings/{code}/cancel`, `/review` |
 | Messages | `GET, POST /conversations` · `GET /conversations/unread`, `/conversations/{id}` · `POST /conversations/{id}/messages`, `/read` · `POST /bookings/{code}/conversation` |
 | Wishlists | `GET, POST /wishlists` · `GET, PATCH, DELETE /wishlists/{id}` · `POST, PATCH, DELETE /wishlists/{id}/items/…` · `GET /wishlists/shared/{token}` |
 | Host listings | `GET, POST /host/listings` · `GET, PATCH, DELETE /host/listings/{id}` · `POST …/publish`, `…/unlist` · `GET, PUT …/calendar` · `POST /host/uploads` |
-| Host bookings | `GET /host/today`, `/host/bookings`, `/host/reviews`, `/host/earnings`, `/host/superhost-progress` · `POST /host/bookings/{code}/accept`, `/decline`, `/cancel`, `/review` · `POST /host/reviews/{id}/reply` |
+| Host bookings | `GET /host/today`, `/host/bookings`, `/host/reviews`, `/host/earnings`, `/host/superhost-progress` · `POST /host/bookings/{code}/accept`, `/decline`, `/cancel`, `/review` · `GET /host/bookings/{code}/guest-reviews` · `POST /host/reviews/{id}/reply` |
 | Health | `GET /health` |
 
 ## What's mocked or left out

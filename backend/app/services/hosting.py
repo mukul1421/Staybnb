@@ -230,7 +230,8 @@ def superhost_progress(db: Session, host: User) -> SuperhostProgress:
     rows = [
         ("rating", "Overall rating", "4.8 or higher",
          f"{stats.rating:.2f}" if stats.rating else "No reviews yet"),
-        ("response_rate", "Response rate", "90% or higher", f"{stats.response_rate}%"),
+        ("response_rate", "Response rate", "90% or higher",
+         "No requests yet" if stats.response_rate is None else f"{stats.response_rate}%"),
         ("stays", "Completed stays", "10 stays, or 100 nights over 3 stays",
          f"{stats.completed_stays} stays, {stats.nights_hosted} nights"),
         ("cancellation_rate", "Cancellation rate", "Less than 1%",

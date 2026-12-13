@@ -18,6 +18,7 @@ class User(Base):
     languages: Mapped[list[str]] = mapped_column(JSON, default=list)
     is_host: Mapped[bool] = mapped_column(default=False)
     host_since: Mapped[datetime | None]
+    # Unused: ratings.response_rate works it out from bookings. create_all can't drop columns.
     response_rate: Mapped[int] = mapped_column(default=100)
     is_superhost: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)

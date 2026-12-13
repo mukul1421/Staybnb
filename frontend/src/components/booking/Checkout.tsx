@@ -47,6 +47,7 @@ export function Checkout({ listingId }: { listingId: number }) {
       api.post<Booking>("/bookings", {
         listing_id: listingId, check_in: checkin, check_out: checkout, ...guests,
         card_last4: lastFour(card.number), message,
+        expected_total: quote.data?.price?.total, // refused if the price has changed since
       }),
     onSuccess: async (booking) => {
       toast(booking.status === "confirmed"
@@ -56,7 +57,7 @@ export function Checkout({ listingId }: { listingId: number }) {
       await client.invalidateQueries();
     },
     onError: async (cause) => {
-      // Someone else got the dates first: reload them so the guest can pick again.
+      // Dates taken or price changed: reload both, so the guest sees what is true now.
       if (cause instanceof ApiError && cause.status === 409) await client.invalidateQueries({ queryKey: ["availability", listingId] });
       await quote.refetch();
     },
@@ -122,7 +123,7 @@ export function Checkout({ listingId }: { listingId: number }) {
             {listing.instant_book ? "Your booking is confirmed as soon as you pay." : "Your card is only charged if the host accepts within 24 hours. The dates are held for you until then."}
           </p>
           {problem && <p role="alert" className="mb-4 font-medium text-error">{problem}</p>}
-          <Button onClick={submit} loading={book.isPending} disabled={!checkin || Boolean(quote.data?.error) || !price}>{user ? title : "Log in to continue"}</Button>
+          <Button onClick={submit} loading={book.isPending} disabled={!checkin || Boolean(quote.data?.error) || !price || quote.isPlaceholderData}>{user ? title : "Log in to continue"}</Button>
         </div>
         <aside><Summary listing={listing} price={price ?? null} /></aside>
       </div>

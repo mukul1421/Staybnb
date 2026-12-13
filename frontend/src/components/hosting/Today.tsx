@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Countdown, StatusChip } from "@/components/trips/status";
+import { GuestReviewsModal } from "@/components/reviews/GuestReviews";
 import { Button } from "@/components/ui/Button";
 import { Avatar, EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { useUser } from "@/hooks/useAuth";
@@ -78,7 +79,7 @@ export function Today() {
 function ReservationCard({ booking }: { booking: Booking }) {
   const money = useMoney();
   const toast = useUi((state) => state.toast);
-  const [dialog, setDialog] = useState<"decline" | "cancel" | "review" | null>(null);
+  const [dialog, setDialog] = useState<"decline" | "cancel" | "review" | "about" | null>(null);
   const close = () => setDialog(null);
   const guest = firstName(booking.guest_name);
   const url = `/host/bookings/${booking.confirmation_code}`;
@@ -112,7 +113,7 @@ function ReservationCard({ booking }: { booking: Booking }) {
         {booking.status === "pending" && (
           <>
             <Button look="dark" className="flex-1" loading={accept.isPending} onClick={() => accept.mutate()}>Accept</Button>
-            <Button look="soft" className="flex-1" onClick={() => setDialog("decline")}>Decline</Button>
+            <Button look="soft" className="flex-1" disabled={accept.isPending} onClick={() => setDialog("decline")}>Decline</Button>
           </>
         )}
         {booking.status === "confirmed" && (
@@ -123,9 +124,13 @@ function ReservationCard({ booking }: { booking: Booking }) {
         )}
       </div>
 
-      <Button look="link" className="mt-3 self-start text-sm" loading={openThread.isPending} onClick={() => openThread.mutate()}>Message {guest}</Button>
+      <div className="mt-3 flex gap-5">
+        <Button look="link" className="text-sm" loading={openThread.isPending} onClick={() => openThread.mutate()}>Message {guest}</Button>
+        <Button look="link" className="text-sm" onClick={() => setDialog("about")}>See reviews</Button>
+      </div>
 
       {(dialog === "decline" || dialog === "cancel") && <ReasonModal url={url} guest={guest} kind={dialog} onClose={close} />}
+      {dialog === "about" && <GuestReviewsModal guest={guest} url={`${url}/guest-reviews`} onClose={close} />}
       {dialog === "review" && <GuestReviewModal url={url} guest={guest} onClose={close} />}
     </article>
   );
