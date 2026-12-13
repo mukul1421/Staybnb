@@ -52,7 +52,7 @@ Interactive API docs are at <http://localhost:8000/docs>.
 
 ## What's included
 
-- **Search:** place, dates (exact or ± a few days), guests, categories, filters with a price histogram, map with price pins, pagination and infinite scroll
+- **Search:** place, dates (exact or ± a few days), guests, categories, filters with a price histogram, map with price pins, numbered pages in search and a "Show more" button on Homes
 - **Listing page:** photo tour, amenities, availability calendar, live price breakdown, reviews with search and sort, map, host profile
 - **Booking:** Instant Book or request to book, checkout with mock card, confirmation, receipt, cancellation with the exact refund shown first
 - **Trips, wishlists, notifications:** including notes and view-only share links
