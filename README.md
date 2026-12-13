@@ -1,5 +1,7 @@
 # Staybnb
 
+[![Tests](https://github.com/mukul1421/Staybnb/actions/workflows/tests.yml/badge.svg)](https://github.com/mukul1421/Staybnb/actions/workflows/tests.yml)
+
 An Airbnb-style booking app: search homes, book them, message hosts, manage trips and wishlists, and host your own places.
 
 **Live site:** <https://staybnb-self-chi.vercel.app> · **API docs:** <https://staybnb.up.railway.app/docs>
