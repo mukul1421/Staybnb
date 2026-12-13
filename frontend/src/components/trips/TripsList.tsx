@@ -1,5 +1,6 @@
 "use client";
 
+import { ButtonLink } from "@/components/ui/Button";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
@@ -39,7 +40,7 @@ export function TripsList() {
       {error ? <ErrorState message={errorMessage(error)} onRetry={() => refetch()} /> : !trips ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((n) => <Skeleton key={n} className="h-72 rounded-2xl" />)}</div>
       ) : trips.length === 0 ? (
-        <EmptyState title={EMPTY[tab].title} action={<Link href="/" className="rounded-lg border border-ink px-6 py-3 font-semibold hover:bg-soft">Start searching</Link>}>{EMPTY[tab].text}</EmptyState>
+        <EmptyState title={EMPTY[tab].title} action={<ButtonLink href="/">Start searching</ButtonLink>}>{EMPTY[tab].text}</EmptyState>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{trips.map((trip) => <TripCard key={trip.id} trip={trip} />)}</div>
       )}

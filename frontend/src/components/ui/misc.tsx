@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { StarIcon } from "@/components/icons";
 import { firstName, formatRating } from "@/lib/format";
 import { useUi } from "@/stores/ui";
+import { Button } from "./Button";
 import { Photo } from "./Photo";
 
 export function Avatar({ name, src, size = 48 }: { name: string; src: string | null; size?: number }) {
@@ -60,9 +61,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
     <div role="alert" className="py-8">
       <h2 className="text-xl font-semibold">We couldn&apos;t load this</h2>
       <p className="mt-2 mb-6 text-muted">{message}</p>
-      <button type="button" onClick={onRetry} className="rounded-lg border border-ink px-6 py-3 font-semibold hover:bg-soft">
-        Try again
-      </button>
+      <Button look="soft" onClick={onRetry}>Try again</Button>
     </div>
   );
 }

@@ -16,22 +16,26 @@ function sized(src: string, width: number): string {
 }
 
 /**
- * A photo that never shows as broken. It's a plain <img> because hosts can
+ * A photo that fades in once loaded and never shows as broken. It's a plain <img> because hosts can
  * paste links to any site, and next/image would then have to proxy any URL.
  */
 export function Photo({ src, alt, width = 400, className = "", ...props }: PhotoProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const fallback = `https://picsum.photos/seed/${encodeURIComponent(src.slice(-24))}/800/600`;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={failedSrc === src ? fallback : sized(src, width)}
       alt={alt}
+      // A cached photo can finish before React attaches onLoad, so check here too.
+      ref={(img) => { if (img?.complete) setLoaded(true); }}
+      onLoad={() => setLoaded(true)}
       loading="lazy"
       decoding="async"
       draggable={false}
       onError={() => setFailedSrc(src)}
-      className={`bg-hair object-cover ${className}`}
+      className={`object-cover ${loaded ? "animate-fade" : "opacity-0"} ${className}`}
       {...props}
     />
   );

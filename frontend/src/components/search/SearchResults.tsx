@@ -73,9 +73,9 @@ export function SearchResults({ slug }: { slug: string }) {
         ) : data && total === 0 ? (
           <EmptyState title="No exact matches" action={
             <div className="flex flex-wrap gap-3">
-              {countFilters(filters) > 0 && <Button look="outline" onClick={() => go({ filters: NO_FILTERS })}>Remove all filters</Button>}
-              {bounds && <Button look="outline" onClick={() => { setFollowMap(false); go({ bounds: null }); }}>Reset map area</Button>}
-              {!countFilters(filters) && !bounds && <Button look="outline" onClick={() => router.push("/homes")}>Browse all homes</Button>}
+              {countFilters(filters) > 0 && <Button look="soft" onClick={() => go({ filters: NO_FILTERS })}>Remove all filters</Button>}
+              {bounds && <Button look="soft" onClick={() => { setFollowMap(false); go({ bounds: null }); }}>Reset map area</Button>}
+              {!countFilters(filters) && !bounds && <Button look="soft" onClick={() => router.push("/homes")}>Browse all homes</Button>}
             </div>
           }>
             Try changing your dates, removing filters, or searching somewhere nearby.

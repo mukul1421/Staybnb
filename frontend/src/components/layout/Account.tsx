@@ -31,7 +31,7 @@ export function Account() {
         ))}
         <ThemeToggle className="flex w-full items-center gap-2 py-4" />
       </nav>
-      <Button look="outline" loading={logout.isPending} onClick={() => logout.mutate(undefined, { onSuccess: () => router.push("/") })}>
+      <Button look="soft" loading={logout.isPending} onClick={() => logout.mutate(undefined, { onSuccess: () => router.push("/") })}>
         Log out
       </Button>
     </div>

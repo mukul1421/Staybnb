@@ -47,7 +47,7 @@ export function ProfileForm({ user }: { user: User }) {
     <form onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate(); }} className="space-y-5">
       <div className="flex items-center gap-5">
         <Avatar name={user.name} src={user.avatar_url} size={80} />
-        <Button look="outline" loading={changePhoto.isPending} onClick={() => picker.current?.click()}>Change photo</Button>
+        <Button look="soft" loading={changePhoto.isPending} onClick={() => picker.current?.click()}>Change photo</Button>
         <input
           ref={picker}
           type="file"

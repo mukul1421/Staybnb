@@ -1,12 +1,14 @@
-import type { ButtonHTMLAttributes } from "react";
+import Link from "next/link";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 const STYLES = {
-  primary: "cta text-white hover:brightness-95",
+  primary: "cta text-white",
   dark: "bg-ink text-surface hover:opacity-90",
-  outline: "border border-ink bg-surface text-ink hover:bg-soft",
   soft: "bg-fill text-ink hover:bg-hair",
   link: "underline underline-offset-2 hover:text-muted !p-0",
 };
+
+const SHAPE = "rounded-xl px-6 py-3 font-medium transition duration-250 ease-glide active:scale-96";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   look?: keyof typeof STYLES;
@@ -19,13 +21,18 @@ export function Button({ look = "primary", loading = false, className = "", chil
       type="button"
       disabled={disabled || loading}
       aria-busy={loading}
-      className={`rounded-lg px-6 py-3 font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${STYLES[look]} ${className}`}
+      className={`${SHAPE} disabled:cursor-not-allowed disabled:opacity-40 ${STYLES[look]} ${className}`}
       {...props}
     >
       {loading ? <Dots /> : children}
     </button>
   );
 }
+
+/** A link that looks like the dark button. */
+export const ButtonLink = ({ href, children }: { href: string; children: ReactNode }) => (
+  <Link href={href} className={`inline-block ${SHAPE} ${STYLES.dark}`}>{children}</Link>
+);
 
 function Dots() {
   return (
@@ -42,7 +49,7 @@ export function RoundButton({ className = "", ...props }: ButtonHTMLAttributes<H
   return (
     <button
       type="button"
-      className={`grid size-8 shrink-0 place-items-center rounded-full transition hover:scale-105 disabled:pointer-events-none disabled:opacity-30 [&_svg]:size-4 ${className}`}
+      className={`grid size-8 shrink-0 place-items-center rounded-full transition duration-250 ease-glide hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-30 [&_svg]:size-4 ${className}`}
       {...props}
     />
   );

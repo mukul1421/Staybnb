@@ -40,7 +40,7 @@ export function HomesFeed() {
       {feed.isError ? (
         <ErrorState message={errorMessage(feed.error)} onRetry={() => feed.refetch()} />
       ) : !feed.isPending && listings.length === 0 ? (
-        <EmptyState title="No exact matches" action={<Button look="outline" onClick={() => show(null, NO_FILTERS)}>Remove all filters</Button>}>
+        <EmptyState title="No exact matches" action={<Button look="soft" onClick={() => show(null, NO_FILTERS)}>Remove all filters</Button>}>
           Try another category, or remove some of your filters.
         </EmptyState>
       ) : (

@@ -112,14 +112,14 @@ function ReservationCard({ booking }: { booking: Booking }) {
         {booking.status === "pending" && (
           <>
             <Button look="dark" className="flex-1" loading={accept.isPending} onClick={() => accept.mutate()}>Accept</Button>
-            <Button look="outline" className="flex-1" onClick={() => setDialog("decline")}>Decline</Button>
+            <Button look="soft" className="flex-1" onClick={() => setDialog("decline")}>Decline</Button>
           </>
         )}
         {booking.status === "confirmed" && (
           <Button look="link" className="text-sm" onClick={() => setDialog("cancel")}>Cancel reservation</Button>
         )}
         {booking.can_review && (
-          <Button look="outline" className="w-full" onClick={() => setDialog("review")}>Review {guest}</Button>
+          <Button look="soft" className="w-full" onClick={() => setDialog("review")}>Review {guest}</Button>
         )}
       </div>
 

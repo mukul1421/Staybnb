@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { RangeCalendar, type DateSelection } from "@/components/calendar/RangeCalendar";
 import { HeartIcon, ShareIcon } from "@/components/icons";
 import { Reviews } from "@/components/reviews/Reviews";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState, ErrorState, Rating, Skeleton } from "@/components/ui/misc";
 import { useAvailability, useListing } from "@/hooks/useListing";
 import { useHeart } from "@/hooks/useWishlists";
@@ -31,7 +31,7 @@ export function ListingPage({ id }: { id: number }) {
       <main className={WRAP}>
         <EmptyState
           title="This listing isn't available"
-          action={<Link href="/homes" className="rounded-lg bg-ink px-6 py-3 font-semibold text-surface">Browse other homes</Link>}
+          action={<ButtonLink href="/homes">Browse other homes</ButtonLink>}
         >
           It may have been removed or unlisted by the host.
         </EmptyState>

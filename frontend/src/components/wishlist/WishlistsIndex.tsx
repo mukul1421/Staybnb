@@ -1,5 +1,6 @@
 "use client";
 
+import { ButtonLink } from "@/components/ui/Button";
 import Link from "next/link";
 import { HeartIcon } from "@/components/icons";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
@@ -25,7 +26,7 @@ export function WishlistsIndex() {
     <>
       <h1 className="mb-8 text-[32px] font-semibold">Wishlists</h1>
       {error ? <ErrorState message={errorMessage(error)} onRetry={() => refetch()} /> : wishlists?.length === 0 ? (
-        <EmptyState title="Create your first wishlist" action={<Link href="/" className="rounded-lg bg-ink px-6 py-3 font-semibold text-surface">Start exploring</Link>}>
+        <EmptyState title="Create your first wishlist" action={<ButtonLink href="/">Start exploring</ButtonLink>}>
           As you search, tap the heart to save your favourite places to stay.
         </EmptyState>
       ) : (

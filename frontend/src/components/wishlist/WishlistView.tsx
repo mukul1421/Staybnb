@@ -7,7 +7,7 @@ import { useState, type FormEvent } from "react";
 import { CARD_GRID } from "@/components/home/HomesFeed";
 import { ChevronLeft } from "@/components/icons";
 import { CardSkeleton, ListingCard } from "@/components/listing/ListingCard";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState, ErrorState } from "@/components/ui/misc";
 import { ConfirmModal } from "@/components/ui/Modal";
 import { WISHLISTS } from "@/hooks/useWishlists";
@@ -28,7 +28,7 @@ export function WishlistView({ path }: { path: string }) {
   return (
     <>
       {wishlist && <Toolbar wishlist={wishlist} />}
-      {wishlist?.items.length === 0 && <EmptyState title="Nothing saved yet" action={<Link href="/" className="rounded-lg bg-ink px-6 py-3 font-semibold text-surface">Explore homes</Link>}>Tap the heart on any home to save it here.</EmptyState>}
+      {wishlist?.items.length === 0 && <EmptyState title="Nothing saved yet" action={<ButtonLink href="/">Explore homes</ButtonLink>}>Tap the heart on any home to save it here.</EmptyState>}
       <div className={CARD_GRID}>
         {!wishlist && Array.from({ length: 4 }, (_, n) => <CardSkeleton key={n} />)}
         {wishlist?.items.map(({ listing, note, saved_checkin, saved_checkout, saved_guests }) => (

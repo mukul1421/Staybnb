@@ -14,8 +14,8 @@ export function Gallery({ photos, title }: { photos: string[]; title: string }) 
       <div className="relative -mx-6 aspect-[4/3] md:hidden"><PhotoCarousel photos={photos} alt={title} width={600} /></div>
       <div className="relative hidden aspect-[2.1] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-xl md:grid">
         {photos.slice(0, 5).map((photo, n) => (
-          <button key={photo} type="button" aria-label={`Open photo ${n + 1}`} onClick={() => setOpen(true)} className={`min-h-0 ${n === 0 ? "col-span-2 row-span-2" : ""}`}>
-            <Photo src={photo} alt="" width={n === 0 ? 700 : 350} loading="eager" className="size-full transition hover:brightness-90" />
+          <button key={photo} type="button" aria-label={`Open photo ${n + 1}`} onClick={() => setOpen(true)} className={`min-h-0 bg-hair ${n === 0 ? "col-span-2 row-span-2" : ""}`}>
+            <Photo src={photo} alt="" width={n === 0 ? 700 : 350} loading="eager" className="size-full transition duration-300 hover:brightness-90" />
           </button>
         ))}
         <button type="button" onClick={() => setOpen(true)} className="absolute right-6 bottom-6 flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-[#222] shadow-pill hover:brightness-95">

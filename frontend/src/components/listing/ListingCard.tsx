@@ -20,7 +20,7 @@ export function HeartButton({ listingId, title }: { listingId: number; title: st
       aria-pressed={saved}
       aria-label={`${saved ? "Remove" : "Save"} ${title}`}
       onClick={onClick}
-      className="absolute top-2 right-2 grid size-8 place-items-center transition hover:scale-110 active:scale-90"
+      className="absolute top-2 right-2 grid size-8 place-items-center transition duration-250 ease-glide hover:scale-110 active:scale-85"
       style={{ "--heart-fill": "rgb(0 0 0 / 0.5)", "--heart-stroke": "#fff" } as React.CSSProperties}
     >
       <HeartIcon key={String(saved)} filled={saved} className={saved ? "animate-heart" : ""} />
@@ -67,7 +67,7 @@ export function PhotoCarousel({ photos, alt, width = 360 }: PhotoCarouselProps) 
       <RoundButton aria-label="Previous photo" disabled={index === 0} onClick={() => go(-1)} className={`${arrow} left-2`}><ChevronLeft /></RoundButton>
       <RoundButton aria-label="Next photo" disabled={index >= photos.length - 1} onClick={() => go(1)} className={`${arrow} right-2`}><ChevronRight /></RoundButton>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1">
-        {photos.map((photo, n) => <span key={photo} className={`size-1.5 rounded-full bg-white transition ${n === index ? "" : "opacity-60"}`} />)}
+        {photos.map((photo, n) => <span key={photo} className={`size-1.5 rounded-full bg-white transition duration-300 ease-glide ${n === index ? "scale-115" : "scale-90 opacity-60"}`} />)}
       </div>
     </>
   );
@@ -106,7 +106,7 @@ export function ListingCard({ listing, search, detail = "grid", onHover }: Listi
   );
 
   return (
-    <article className="group relative" onMouseEnter={() => onHover?.(listing.id)} onMouseLeave={() => onHover?.(null)}>
+    <article className="group relative animate-fade" onMouseEnter={() => onHover?.(listing.id)} onMouseLeave={() => onHover?.(null)}>
       <div className="relative aspect-[20/19] overflow-hidden rounded-[18px]">
         <Link href={href} tabIndex={-1} aria-hidden="true" className="block h-full"><PhotoCarousel photos={listing.photos} alt={listing.title} width={detail === "row" ? 240 : 360} /></Link>
         {badge && <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-xs max-sm:px-2 max-sm:text-[10px] font-semibold text-[#222] shadow-pill">{badge}</span>}

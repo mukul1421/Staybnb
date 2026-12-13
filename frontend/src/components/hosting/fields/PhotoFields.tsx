@@ -52,7 +52,7 @@ export function PhotoFields({ values: { photos }, change }: FieldsProps) {
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => { event.preventDefault(); if (event.dataTransfer.files.length) void upload([...event.dataTransfer.files]); }}>
         <p className="mb-4 text-muted">Drop photos here, or add them below. JPG, PNG or WebP, up to 5 MB each.</p>
-        <Button look="outline" loading={uploading} onClick={() => picker.current?.click()}>Upload from your device</Button>
+        <Button look="soft" loading={uploading} onClick={() => picker.current?.click()}>Upload from your device</Button>
         <input ref={picker} type="file" aria-label="Upload photos" multiple accept="image/jpeg,image/png,image/webp" className="hidden"
           onChange={(event) => { void upload([...(event.target.files ?? [])]); event.target.value = ""; }} />
         <form onSubmit={(event) => { event.preventDefault(); addLink(); }} className="mx-auto mt-4 flex max-w-lg gap-2">

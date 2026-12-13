@@ -83,7 +83,7 @@ export function TripPage({ code }: { code: string }) {
           <p className="mt-4 text-sm text-muted">Card ending {trip.card_last4}</p>
           <div className="mt-6 flex flex-col gap-3 print:hidden">
             <Button look="dark" loading={openThread.isPending} onClick={() => openThread.mutate()}>Message host</Button>
-            <Button look="outline" onClick={() => window.print()}>Get receipt</Button>
+            <Button look="soft" onClick={() => window.print()}>Get receipt</Button>
             {trip.can_cancel && <Button look="soft" onClick={() => setDialog("cancel")}>{trip.status === "pending" ? "Withdraw request" : "Cancel reservation"}</Button>}
           </div>
         </div>

@@ -184,7 +184,7 @@ export function MobileSearch({ initial, onClose }: { initial: StaySearch; onClos
       </div>
       <div className="flex items-center justify-between border-t border-hair bg-surface px-6 py-3">
         <button type="button" className="font-semibold underline" onClick={() => { setDraft(EMPTY_SEARCH); setPanel("where"); }}>Clear all</button>
-        <button type="button" className="cta flex items-center gap-2 rounded-lg px-6 py-3 font-semibold text-white"
+        <button type="button" className="cta flex items-center gap-2 rounded-xl px-6 py-3 font-medium duration-250 active:scale-96 text-white"
           onClick={() => { router.push(searchHref(draft.checkout ? draft : { ...draft, checkin: null })); onClose(); }}>
           <SearchIcon width={17} height={17} /> Search
         </button>

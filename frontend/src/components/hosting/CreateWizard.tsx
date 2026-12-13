@@ -119,7 +119,7 @@ function Wizard({ listing }: { listing: HostListing }) {
     <div className="flex min-h-dvh flex-col">
       <header className="flex h-20 items-center justify-between px-6 lg:px-12">
         <Link href="/hosting/listings" aria-label="Your listings" className="text-rausch"><LogoMark /></Link>
-        <Button look="outline" className="rounded-full! py-2! text-sm" onClick={() => saveThen(() => router.push("/hosting/listings"))}>
+        <Button look="soft" className="rounded-full! py-2! text-sm" onClick={() => saveThen(() => router.push("/hosting/listings"))}>
           Save & exit
         </Button>
       </header>
